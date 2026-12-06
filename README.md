@@ -19,4 +19,4 @@ py app.py
 
 Open <http://127.0.0.1:5000> in your browser. The club crest is served from `assets/logo.png`.
 
-The app reads `config.yml` on each page request, so configuration changes appear without restarting Flask.
+The app reads `config.yml` on each page request, so configuration changes appear without restarting Flask....
