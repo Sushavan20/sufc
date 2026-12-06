@@ -412,54 +412,29 @@ h3 {
 .club-section {
   display: grid;
   min-height: 430px;
-  grid-template-columns: 0.8fr 1.2fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 9%;
   padding-top: 85px;
   padding-bottom: 85px;
 }
 
-.club-section__mark {
+.club-section__stadium {
   position: relative;
-  display: grid;
-  width: 245px;
-  height: 245px;
-  place-items: center;
-  justify-self: center;
-  border: 1px solid rgb(16 45 80 / 13%);
-  border-radius: 50%;
-  color: var(--burgundy);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 78px;
-  font-weight: 700;
-  letter-spacing: -0.1em;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 8px solid var(--white);
+  border-radius: 4px;
+  box-shadow: 0 18px 45px rgb(16 45 80 / 16%);
 }
 
-.club-section__mark::before,
-.club-section__mark::after {
-  position: absolute;
-  border: 1px solid rgb(216 170 79 / 55%);
-  border-radius: 50%;
-  content: "";
-}
-
-.club-section__mark::before {
-  inset: 12px;
-}
-
-.club-section__mark::after {
-  inset: 24px;
-  border-color: rgb(16 45 80 / 10%);
-}
-
-.club-section__mark span {
-  position: absolute;
-  right: 51px;
-  bottom: 75px;
-  color: var(--navy);
-  font-family: "DM Sans", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.1em;
+.club-section__stadium img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
 
 .club-section h2,
@@ -900,15 +875,9 @@ h3 {
     padding-bottom: 75px;
   }
 
-  .club-section__mark {
-    width: 195px;
-    height: 195px;
-    font-size: 63px;
-  }
-
-  .club-section__mark span {
-    right: 41px;
-    bottom: 58px;
+  .club-section__stadium {
+    width: 100%;
+    border-width: 6px;
   }
 
   .club-section h2,

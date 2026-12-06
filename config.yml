@@ -2,6 +2,7 @@ club:
   name: Swades United Football Club
   short_name: Swades United
   logo: logo.png
+  stadium: stadium.png
   established: "2026"
   description: A football club built on the belief that the game is better when everyone belongs.
 

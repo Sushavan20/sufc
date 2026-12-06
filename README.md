@@ -6,7 +6,6 @@ Each season's `players.csv` setting points to its roster CSV file, with paths re
 
 Each season's `players.csv` and `schedule.csv` settings point to CSV files with paths relative to the project root. Add one schedule CSV per season with these columns: `date,time,opponent,home_away,venue,competition,result,scorers`. Use `YYYY-MM-DD` dates and 24-hour `HH:MM` kickoff times in IST. Leave result and scorers blank for upcoming matches. Put each goal in the `scorers` cell as `Player Name|minute`, separating multiple goals with semicolons, for example `Player One|12;Player Two|45+2`. Fixtures are grouped by competition on the season page. For example, the 2026/27 schedule is `data/schedule/2026-27.csv`.
 
-The site includes subtle entrance, scroll-reveal, and hover animations. Visitors with reduced motion enabled receive a static presentation.
 
 ## Run locally
 
@@ -19,4 +18,4 @@ py app.py
 
 Open <http://127.0.0.1:5000> in your browser. The club crest is served from `assets/logo.png`.
 
-The app reads `config.yml` on each page request, so configuration changes appear without restarting Flask....
+The app reads `config.yml` on each page request, so configuration changes appear without restarting Flask.
