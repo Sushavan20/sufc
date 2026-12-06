@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.club.description }}">
+    <meta name="theme-color" content="{{ site.colors.burgundy }}">
+    <title>{{ site.club.name }}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
+    <style>
+      :root {
+        --burgundy: {{ site.colors.burgundy }};
+        --burgundy-dark: {{ site.colors.burgundy_dark }};
+        --navy: {{ site.colors.navy }};
+        --cream: {{ site.colors.cream }};
+        --gold: {{ site.colors.gold }};
+        --white: {{ site.colors.white }};
+        --muted: {{ site.colors.muted }};
+      }
+    </style>
+  </head>
+  <body>
+    {% include "partials/header.html" %}
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__content">
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site.hero.eyebrow }}</p>
+          <h1 id="hero-title">
+            {% for line in site.hero.title %}
+              <span class="{% if loop.last %}text-gold{% endif %}">{{ line }}</span>
+            {% endfor %}
+          </h1>
+          <p class="hero__description">{{ site.hero.description }}</p>
+          <div class="hero__actions">
+            <a class="button button--gold" href="{{ site.hero.primary_action.href }}">{{ site.hero.primary_action.label }} <span aria-hidden="true">→</span></a>
+            <a class="text-link text-link--light" href="{{ site.hero.secondary_action.href }}">{{ site.hero.secondary_action.label }} <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero__signature">
+            <span class="signature-mark" aria-hidden="true">✳</span>
+            <span>{{ site.club.established }} <span class="signature-divider">/</span> {{ site.hero.badge }}</span>
+          </div>
+        </div>
+        <div class="hero__visual" aria-label="{{ site.club.name }} crest">
+          <div class="crest-orbit crest-orbit--outer"></div>
+          <div class="crest-orbit crest-orbit--inner"></div>
+          <img class="hero__logo" src="{{ url_for('static', filename=site.club.logo) }}" alt="{{ site.club.name }} crest">
+        </div>
+        <a class="scroll-cue" href="#club"><span class="scroll-cue__line"></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section class="club-section section-wrap" id="club" data-reveal>
+        <div class="club-section__mark" aria-hidden="true">SU<span>FC</span></div>
+        <div class="club-section__copy">
+          <p class="eyebrow"><span class="eyebrow__line"></span>{{ site.about.eyebrow }}</p>
+          <h2>{{ site.about.title }}</h2>
+          <p class="body-copy">{{ site.about.description }}</p>
+          <p class="club-note"><span aria-hidden="true">✳</span> {{ site.about.note }}</p>
+        </div>
+      </section>
+
+      <section class="values-section" id="values">
+        <div class="section-wrap">
+          <div class="section-heading" data-reveal>
+            <div>
+              <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site['values'].eyebrow }}</p>
+              <h2>{{ site['values'].title }}</h2>
+            </div>
+            <span class="section-heading__crest" aria-hidden="true">✳</span>
+          </div>
+          <div class="values-grid">
+            {% for item in site['values']['items'] %}
+              <article class="value-card" data-reveal>
+                <span class="value-card__number">{{ item.number }}</span>
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.description }}</p>
+                <span class="value-card__arrow" aria-hidden="true">↗</span>
+              </article>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-section section-wrap" aria-label="Our club">
+        {% for item in site.stats %}
+          <div class="stat" data-reveal>
+            <span class="stat__value">{{ item.value }}</span>
+            <span class="stat__label">{{ item.label }}</span>
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="join-section section-wrap" id="join">
+        <div class="join-section__content">
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site.join.eyebrow }}</p>
+          <h2>{{ site.join.title }}</h2>
+          <p>{{ site.join.description }}</p>
+          <a class="button button--cream" href="{{ site.join.action.href }}">{{ site.join.action.label }} <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="join-section__seal" aria-hidden="true">
+          <img src="{{ url_for('static', filename=site.club.logo) }}" alt="">
+        </div>
+      </section>
+    </main>
+
+    {% include "partials/footer.html" %}
+  </body>
+</html>

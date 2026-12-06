@@ -1,0 +1,128 @@
+club:
+  name: Swades United Football Club
+  short_name: Swades United
+  logo: logo.png
+  established: "2026"
+  description: A football club built on the belief that the game is better when everyone belongs.
+
+colors:
+  burgundy: "#781b2b"
+  burgundy_dark: "#4b101c"
+  navy: "#102d50"
+  cream: "#fbf3df"
+  gold: "#d8aa4f"
+  white: "#fffdf8"
+  muted: "#6d6a64"
+
+navigation:
+  - label: Our club
+    href: "#club"
+  - label: What we stand for
+    href: "#values"
+  - label: Get involved
+    href: "#join"
+  - label: Season
+    href: "/season/2026-27"
+
+hero:
+  eyebrow: Football. Community. Pride.
+  title:
+    - One crest.
+    - One community.
+  description: A new chapter in football starts here. Swades United brings people together through a shared love of the beautiful game.
+  primary_action:
+    label: Discover our club
+    href: "#club"
+  secondary_action:
+    label: Be part of it
+    href: "#join"
+  badge: A club for everyone
+
+about:
+  eyebrow: More than a football club
+  title: Rooted in community. United by football.
+  description: Swades United Football Club is here to create a place where players, families, and supporters can grow together, on the pitch and beyond it.
+  note: Every great club starts with people who believe.
+
+values:
+  eyebrow: The Swades spirit
+  title: What brings us together
+  items:
+    - number: "01"
+      title: Togetherness
+      description: We make room for every background, every story, and everyone who loves the game.
+    - number: "02"
+      title: Commitment
+      description: We show up for one another, keep learning, and give our best in every moment.
+    - number: "03"
+      title: Respect
+      description: We play with heart, treat people with care, and let our actions speak for the badge.
+
+stats:
+  - value: "2026"
+    label: The journey begins
+  - value: "1"
+    label: Club, one community
+  - value: "∞"
+    label: Room to belong
+
+join:
+  eyebrow: The next chapter is yours
+  title: There’s a place for you at Swades.
+  description: Come along, get to know the club, and help us build something worth being proud of.
+  action:
+    label: Get in touch
+    href: "mailto:hello@swadesunitedfc.com"
+
+footer:
+  message: One club. One community. United by football.
+  copyright: "© 2026 Swades United Football Club"
+  partners:
+    - role: Kit Partner
+      name: Decathlon
+      logo: partner-logos/decathlon.png
+    - role: Title Partner
+      name: Sarvam AI
+      logo: partner-logos/sarvam-ai.png
+  associated_sponsors: []
+
+seasons:
+  - id: "2026-27"
+    label: "2026/27 Season"
+    eyebrow: Club season
+    description: "Explore the Swades United 2026/27 season."
+    tabs:
+      - id: jerseys
+        label: Jerseys
+      - id: schedule
+        label: Schedule
+      - id: players
+        label: Players
+    jerseys:
+      heading: Jerseys & training
+      description: "The 2026/27 player and goalkeeper kits, plus our training range."
+      items:
+        - name: Home jersey · Player
+          image: jerseys/homeplayer2627.png
+        - name: Home jersey · Goalkeeper
+          image: jerseys/homegoal2627.png
+        - name: Away jersey · Player
+          image: jerseys/awayplayer2627.png
+        - name: Away jersey · Goalkeeper
+          image: jerseys/awaygoal2627.png
+        - name: Training kit · Player
+          image: jerseys/trainingplayer2627.png
+        - name: Training kit · Goalkeeper
+          image: jerseys/traininggoal2627.png
+    schedule:
+      heading: Fixtures & results
+      description: "Follow Swades United fixtures, results, and goalscorers."
+      empty_message: "Fixtures and matchday details will be announced soon."
+      csv: data/schedule/2026-27.csv
+    players:
+      heading: Meet the squad
+      description: "Meet the Swades United squad for the 2026/27 season."
+      empty_message: Squad profiles will be announced soon.
+      csv: data/players/2026-27-roster.csv
+
+  
