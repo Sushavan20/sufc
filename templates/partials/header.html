@@ -9,7 +9,7 @@
       {% if item.href.startswith('#') %}
         {% set nav_url = url_for('home') ~ item.href %}
       {% endif %}
-      <a href="{{ nav_url }}"{% if request.path == item.href %} aria-current="page"{% endif %}>{{ item.label }}</a>
+      <a href="{{ nav_url }}"{% if request.path == item.href or (item.href == '/teams' and request.path.startswith('/teams/')) %} aria-current="page"{% endif %}>{{ item.label }}</a>
     {% endfor %}
   </nav>
   <a class="header-cta" href="{{ site.join.action.href }}">{{ site.join.action.label }} <span aria-hidden="true">↗</span></a>

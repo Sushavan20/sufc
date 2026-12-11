@@ -3,7 +3,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import yaml
-from flask import Flask, abort, render_template
+from flask import Flask, abort, redirect, render_template, url_for
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -226,11 +226,35 @@ def home():
     return render_template("index.html", site=site_config)
 
 
-@app.get("/season/<season_id>")
-def season_page(season_id):
+@app.get("/teams")
+def teams_page():
     site_config = load_site_config()
+    return render_template("teams.html", site=site_config)
+
+
+@app.get("/teams/<team_id>")
+def team_page(team_id):
+    site_config = load_site_config()
+    team = next(
+        (item for item in site_config.get("teams", []) if item["id"] == team_id),
+        None,
+    )
+    if team is None:
+        abort(404)
+    return render_template("team.html", site=site_config, team=team)
+
+
+@app.get("/teams/<team_id>/<season_id>")
+def team_season_page(team_id, season_id):
+    site_config = load_site_config()
+    team = next(
+        (item for item in site_config.get("teams", []) if item["id"] == team_id),
+        None,
+    )
+    if team is None:
+        abort(404)
     season = next(
-        (item for item in site_config.get("seasons", []) if item["id"] == season_id),
+        (item for item in team.get("seasons", []) if item["id"] == season_id),
         None,
     )
     if season is None:
@@ -244,7 +268,20 @@ def season_page(season_id):
     season["players"]["roster"] = load_player_roster(
         BASE_DIR / season["players"]["csv"]
     )
-    return render_template("season.html", site=site_config, season=season)
+    return render_template(
+        "season.html",
+        site=site_config,
+        team=team,
+        season=season,
+    )
+
+
+@app.get("/season/<season_id>")
+def legacy_season_page(season_id):
+    return redirect(
+        url_for("team_season_page", team_id="men", season_id=season_id),
+        code=301,
+    )
 
 
 if __name__ == "__main__":

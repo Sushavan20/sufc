@@ -1,4 +1,24 @@
 (() => {
+  const jerseyLightbox = document.querySelector("[data-jersey-lightbox]");
+
+  if (jerseyLightbox) {
+    const lightboxImage = jerseyLightbox.querySelector("[data-jersey-lightbox-image]");
+
+    document.addEventListener("click", (event) => {
+      const preview = event.target.closest("[data-jersey-preview]");
+      if (preview) {
+        lightboxImage.src = preview.dataset.image;
+        lightboxImage.alt = preview.dataset.alt;
+        jerseyLightbox.showModal();
+      } else if (
+        event.target === jerseyLightbox
+        || event.target.closest("[data-jersey-close]")
+      ) {
+        jerseyLightbox.close();
+      }
+    });
+  }
+
   const revealItems = document.querySelectorAll("[data-reveal]");
 
   if (!revealItems.length) return;

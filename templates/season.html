@@ -5,11 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ season.description }}">
     <meta name="theme-color" content="{{ site.colors.burgundy }}">
-    <title>{{ season.label }} | {{ site.club.name }}</title>
+    <title>{{ team.label }} · {{ season.label }} | {{ site.club.name }}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
     <script src="{{ url_for('static', filename='site.js') }}" defer></script>
     <style>
@@ -30,12 +27,13 @@
     <main>
       <section class="season-hero">
         <div class="section-wrap" data-reveal>
-          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ season.eyebrow }}</p>
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ team.label }} · {{ season.eyebrow }}</p>
           <h1>{{ season.label }}</h1>
           <p>{{ season.description }}</p>
-          <nav class="season-picker" aria-label="Select a season">
-            {% for option in site.seasons %}
-              <a href="{{ url_for('season_page', season_id=option.id) }}"{% if option.id == season.id %} aria-current="page"{% endif %}>
+          <a class="team-back-link" href="{{ url_for('team_page', team_id=team.id) }}">All {{ team.label }} seasons</a>
+          <nav class="season-picker" aria-label="Select a {{ team.label }} season">
+            {% for option in team.seasons %}
+              <a href="{{ url_for('team_season_page', team_id=team.id, season_id=option.id) }}"{% if option.id == season.id %} aria-current="page"{% endif %}>
                 {{ option.label }}
               </a>
             {% endfor %}
@@ -67,16 +65,34 @@
             </div>
             <p>{{ season.jerseys.description }}</p>
           </div>
-          <div class="jersey-grid">
-            {% for jersey in season['jerseys']['items'] %}
-              <article class="jersey-card" data-reveal>
-                <div class="jersey-card__image">
-                  <img src="{{ url_for('static', filename=jersey.image) }}" alt="{{ jersey.name }}" loading="lazy">
-                </div>
-                <h3>{{ jersey.name }}</h3>
-              </article>
-            {% endfor %}
-          </div>
+          {% set jersey_items = site.shared_jerseys if season.jerseys.get('shared', false) else season['jerseys']['items'] %}
+          {% if jersey_items %}
+            <div class="jersey-grid">
+              {% for jersey in jersey_items %}
+                <article class="jersey-card" data-reveal>
+                  <button
+                    class="jersey-card__preview"
+                    type="button"
+                    data-jersey-preview
+                    data-image="{{ url_for('static', filename=jersey.image) }}"
+                    data-alt="{{ jersey.name }}"
+                    aria-label="View {{ jersey.name }} image larger"
+                  >
+                    <span class="jersey-card__image">
+                      <img src="{{ url_for('static', filename=jersey.image) }}" alt="" loading="lazy">
+                    </span>
+                  </button>
+                  <h3>{{ jersey.name }}</h3>
+                </article>
+              {% endfor %}
+            </div>
+            <dialog class="jersey-lightbox" data-jersey-lightbox aria-label="Jersey image preview">
+              <button class="jersey-lightbox__close" type="button" data-jersey-close>Close</button>
+              <img data-jersey-lightbox-image alt="">
+            </dialog>
+          {% else %}
+            <p class="season-empty">{{ season.jerseys.empty_message }}</p>
+          {% endif %}
         </section>
 
         <section class="season-panel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>

@@ -7,9 +7,6 @@
     <meta name="theme-color" content="{{ site.colors.burgundy }}">
     <title>{{ site.club.name }}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
     <script src="{{ url_for('static', filename='site.js') }}" defer></script>
     <style>
@@ -55,9 +52,6 @@
       </section>
 
       <section class="club-section section-wrap" id="club" data-reveal>
-        <figure class="club-section__stadium">
-          <img src="{{ url_for('static', filename=site.club.stadium) }}" alt="{{ site.club.name }} stadium">
-        </figure>
         <div class="club-section__copy">
           <p class="eyebrow"><span class="eyebrow__line"></span>{{ site.about.eyebrow }}</p>
           <h2>{{ site.about.title }}</h2>

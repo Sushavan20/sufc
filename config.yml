@@ -2,7 +2,6 @@ club:
   name: Swades United Football Club
   short_name: Swades United
   logo: logo.png
-  stadium: stadium.png
   established: "2026"
   description: A football club built on the belief that the game is better when everyone belongs.
 
@@ -22,8 +21,8 @@ navigation:
     href: "#values"
   - label: Get involved
     href: "#join"
-  - label: Season
-    href: "/season/2026-27"
+  - label: Teams
+    href: "/teams"
 
 hero:
   eyebrow: Football. Community. Pride.
@@ -87,43 +86,249 @@ footer:
       logo: partner-logos/sarvam-ai.png
   associated_sponsors: []
 
-seasons:
-  - id: "2026-27"
-    label: "2026/27 Season"
-    eyebrow: Club season
-    description: "Explore the Swades United 2026/27 season."
-    tabs:
-      - id: jerseys
-        label: Jerseys
-      - id: schedule
-        label: Schedule
-      - id: players
-        label: Players
-    jerseys:
-      heading: Jerseys & training
-      description: "The 2026/27 player and goalkeeper kits, plus our training range."
-      items:
-        - name: Home jersey · Player
-          image: jerseys/homeplayer2627.png
-        - name: Home jersey · Goalkeeper
-          image: jerseys/homegoal2627.png
-        - name: Away jersey · Player
-          image: jerseys/awayplayer2627.png
-        - name: Away jersey · Goalkeeper
-          image: jerseys/awaygoal2627.png
-        - name: Training kit · Player
-          image: jerseys/trainingplayer2627.png
-        - name: Training kit · Goalkeeper
-          image: jerseys/traininggoal2627.png
-    schedule:
-      heading: Fixtures & results
-      description: "Follow Swades United fixtures, results, and goalscorers."
-      empty_message: "Fixtures and matchday details will be announced soon."
-      csv: data/schedule/2026-27.csv
-    players:
-      heading: Meet the squad
-      description: "Meet the Swades United squad for the 2026/27 season."
-      empty_message: Squad profiles will be announced soon.
-      csv: data/players/2026-27-roster.csv
+shared_jerseys:
+  - name: Home jersey · Player
+    image: shared/jerseys/2025-26-2026-27/home-player.png
+  - name: Home jersey · Goalkeeper
+    image: shared/jerseys/2025-26-2026-27/home-goalkeeper.png
+  - name: Away jersey · Player
+    image: shared/jerseys/2025-26-2026-27/away-player.png
+  - name: Away jersey · Goalkeeper
+    image: shared/jerseys/2025-26-2026-27/away-goalkeeper.png
+  - name: Training kit · Player
+    image: shared/jerseys/2025-26-2026-27/training-player.png
+
+teams:
+  - id: men
+    label: Men's Team
+    description: Follow the Swades United men's first team across its seasons.
+    seasons:
+      - id: "2025-26"
+        label: "2025/26 Season"
+        eyebrow: Men's first team
+        description: "Fixtures, squad, and kits for the men's 2025/26 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: Team kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow Swades United fixtures, results, and goalscorers."
+          empty_message: "Fixtures and matchday details will be announced soon."
+          csv: data/teams/men/2025-26/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the Swades United men's squad for the 2025/26 season."
+          empty_message: Squad profiles will be announced soon.
+          csv: data/teams/men/2025-26/roster.csv
+
+      - id: "2026-27"
+        label: "2026/27 Season"
+        eyebrow: Men's first team
+        description: "Fixtures, squad, and kits for the men's 2026/27 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: Team kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow Swades United fixtures, results, and goalscorers."
+          empty_message: "Fixtures and matchday details will be announced soon."
+          csv: data/teams/men/2026-27/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the Swades United men's squad for the 2026/27 season."
+          empty_message: Squad profiles will be announced soon.
+          csv: data/teams/men/2026-27/roster.csv
+
+  - id: women
+    label: Women's Team
+    description: Follow the Swades United women's team across its seasons.
+    seasons:
+      - id: "2025-26"
+        label: "2025/26 Season"
+        eyebrow: Women's team
+        description: "The women's team page for the 2025/26 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: Women's team kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow the women's team fixtures, results, and goalscorers."
+          empty_message: Women's team fixtures and matchday details will be announced soon.
+          csv: data/teams/women/2025-26/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the women's team squad for the 2025/26 season."
+          empty_message: Women's team squad profiles will be announced soon.
+          csv: data/teams/women/2025-26/roster.csv
+
+      - id: "2026-27"
+        label: "2026/27 Season"
+        eyebrow: Women's team
+        description: "The women's team page for the 2026/27 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: Women's team kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow the women's team fixtures, results, and goalscorers."
+          empty_message: Women's team fixtures and matchday details will be announced soon.
+          csv: data/teams/women/2026-27/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the women's team squad for the 2026/27 season."
+          empty_message: Women's team squad profiles will be announced soon.
+          csv: data/teams/women/2026-27/roster.csv
+
+  - id: u17-boys
+    label: U-17 Boys
+    description: Follow the Swades United U-17 boys academy across its seasons.
+    seasons:
+      - id: "2025-26"
+        label: "2025/26 Season"
+        eyebrow: U-17 boys academy
+        description: "The U-17 boys academy page for the 2025/26 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: U-17 boys academy kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow U-17 boys academy fixtures, results, and goalscorers."
+          empty_message: U-17 boys academy fixtures and matchday details will be announced soon.
+          csv: data/teams/u17-boys/2025-26/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the U-17 boys academy squad for the 2025/26 season."
+          empty_message: U-17 boys academy squad profiles will be announced soon.
+          csv: data/teams/u17-boys/2025-26/roster.csv
+
+      - id: "2026-27"
+        label: "2026/27 Season"
+        eyebrow: U-17 boys academy
+        description: "The U-17 boys academy page for the 2026/27 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: U-17 boys academy kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow U-17 boys academy fixtures, results, and goalscorers."
+          empty_message: U-17 boys academy fixtures and matchday details will be announced soon.
+          csv: data/teams/u17-boys/2026-27/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the U-17 boys academy squad for the 2026/27 season."
+          empty_message: U-17 boys academy squad profiles will be announced soon.
+          csv: data/teams/u17-boys/2026-27/roster.csv
+
+  - id: u17-girls
+    label: U-17 Girls
+    description: Follow the Swades United U-17 girls academy across its seasons.
+    seasons:
+      - id: "2025-26"
+        label: "2025/26 Season"
+        eyebrow: U-17 girls academy
+        description: "The U-17 girls academy page for the 2025/26 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: U-17 girls academy kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow U-17 girls academy fixtures, results, and goalscorers."
+          empty_message: U-17 girls academy fixtures and matchday details will be announced soon.
+          csv: data/teams/u17-girls/2025-26/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the U-17 girls academy squad for the 2025/26 season."
+          empty_message: U-17 girls academy squad profiles will be announced soon.
+          csv: data/teams/u17-girls/2025-26/roster.csv
+
+      - id: "2026-27"
+        label: "2026/27 Season"
+        eyebrow: U-17 girls academy
+        description: "The U-17 girls academy page for the 2026/27 season."
+        tabs:
+          - id: jerseys
+            label: Jerseys
+          - id: schedule
+            label: Schedule
+          - id: players
+            label: Players
+        jerseys:
+          heading: Jerseys & training
+          description: "The club's home, away, and training kits, shared across teams and seasons."
+          empty_message: U-17 girls academy kit details will be announced soon.
+          shared: true
+        schedule:
+          heading: Fixtures & results
+          description: "Follow U-17 girls academy fixtures, results, and goalscorers."
+          empty_message: U-17 girls academy fixtures and matchday details will be announced soon.
+          csv: data/teams/u17-girls/2026-27/schedule.csv
+        players:
+          heading: Meet the squad
+          description: "Meet the U-17 girls academy squad for the 2026/27 season."
+          empty_message: U-17 girls academy squad profiles will be announced soon.
+          csv: data/teams/u17-girls/2026-27/roster.csv
 
   

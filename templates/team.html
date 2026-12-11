@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ team.description }}">
+    <meta name="theme-color" content="{{ site.colors.burgundy }}">
+    <title>{{ team.label }} | {{ site.club.name }}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
+    <style>
+      :root {
+        --burgundy: {{ site.colors.burgundy }};
+        --burgundy-dark: {{ site.colors.burgundy_dark }};
+        --navy: {{ site.colors.navy }};
+        --cream: {{ site.colors.cream }};
+        --gold: {{ site.colors.gold }};
+        --white: {{ site.colors.white }};
+        --muted: {{ site.colors.muted }};
+      }
+    </style>
+  </head>
+  <body>
+    {% include "partials/header.html" %}
+
+    <main>
+      <section class="season-hero">
+        <div class="section-wrap" data-reveal>
+          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>Swades United teams</p>
+          <h1>{{ team.label }}</h1>
+          <p>{{ team.description }}</p>
+          <a class="team-back-link" href="{{ url_for('teams_page') }}">All teams</a>
+        </div>
+      </section>
+
+      <section class="teams-content section-wrap" aria-label="{{ team.label }} seasons">
+        <div class="team-season-heading">
+          <p class="eyebrow"><span class="eyebrow__line"></span>{{ team.label }}</p>
+          <h2>Choose a season</h2>
+        </div>
+        {% if team.seasons %}
+          <div class="team-season-grid">
+            {% for season in team.seasons %}
+              <a class="team-card" data-reveal href="{{ url_for('team_season_page', team_id=team.id, season_id=season.id) }}">
+                <span class="team-card__eyebrow">{{ season.eyebrow }}</span>
+                <h2>{{ season.label }}</h2>
+                <p>{{ season.description }}</p>
+                <span class="team-card__action">View season<span aria-hidden="true">↗</span></span>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="season-empty">Seasons for this team will be added soon.</p>
+        {% endif %}
+      </section>
+    </main>
+
+    {% include "partials/footer.html" %}
+  </body>
+</html>
