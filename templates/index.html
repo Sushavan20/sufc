@@ -1,109 +1,142 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ site.club.description }}">
-    <meta name="theme-color" content="{{ site.colors.burgundy }}">
-    <title>{{ site.club.name }}</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
-    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
-    <style>
-      :root {
-        --burgundy: {{ site.colors.burgundy }};
-        --burgundy-dark: {{ site.colors.burgundy_dark }};
-        --navy: {{ site.colors.navy }};
-        --cream: {{ site.colors.cream }};
-        --gold: {{ site.colors.gold }};
-        --white: {{ site.colors.white }};
-        --muted: {{ site.colors.muted }};
-      }
-    </style>
-  </head>
-  <body>
-    {% include "partials/header.html" %}
+{% extends "base.html" %}
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero__content">
-          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site.hero.eyebrow }}</p>
-          <h1 id="hero-title">
-            {% for line in site.hero.title %}
-              <span class="{% if loop.last %}text-gold{% endif %}">{{ line }}</span>
-            {% endfor %}
-          </h1>
-          <p class="hero__description">{{ site.hero.description }}</p>
-          <div class="hero__actions">
-            <a class="button button--gold" href="{{ site.hero.primary_action.href }}">{{ site.hero.primary_action.label }} <span aria-hidden="true">→</span></a>
-            <a class="text-link text-link--light" href="{{ site.hero.secondary_action.href }}">{{ site.hero.secondary_action.label }} <span aria-hidden="true">↗</span></a>
-          </div>
-          <div class="hero__signature">
-            <span class="signature-mark" aria-hidden="true">✳</span>
-            <span>{{ site.club.established }} <span class="signature-divider">/</span> {{ site.hero.badge }}</span>
-          </div>
-        </div>
-        <div class="hero__visual" aria-label="{{ site.club.name }} crest">
-          <div class="crest-orbit crest-orbit--outer"></div>
-          <div class="crest-orbit crest-orbit--inner"></div>
-          <img class="hero__logo" src="{{ url_for('static', filename=site.club.logo) }}" alt="{{ site.club.name }} crest">
-        </div>
-        <a class="scroll-cue" href="#club"><span class="scroll-cue__line"></span> SCROLL TO EXPLORE</a>
-      </section>
+{% set home = content.home %}
+{% set hero = home.hero %}
+{% set match = home.match %}
+{% set news = home.news %}
+{% set club_promo = home.club_promo %}
+{% set shop_promo = home.shop_promo %}
 
-      <section class="club-section section-wrap" id="club" data-reveal>
-        <div class="club-section__copy">
-          <p class="eyebrow"><span class="eyebrow__line"></span>{{ site.about.eyebrow }}</p>
-          <h2>{{ site.about.title }}</h2>
-          <p class="body-copy">{{ site.about.description }}</p>
-          <p class="club-note"><span aria-hidden="true">✳</span> {{ site.about.note }}</p>
-        </div>
-      </section>
+{% block content %}
+  <section class="hero-feature" aria-labelledby="hero-title">
+    <div class="hero-backdrop" aria-hidden="true">
+      <div class="hero-stripe"></div>
+      <span class="hero-number">SU</span>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow"><span></span> {{ hero.kicker }}</p>
+      <h1 id="hero-title">{{ hero.title_top }}<br />{{ hero.title_middle }} <em>{{ hero.title_highlight }}</em><br />{{ hero.title_bottom }}</h1>
+      <p class="hero-description">{{ hero.description }}</p>
+      <div class="hero-actions">
+        <a class="button button-gold" href="{{ url_for(hero.primary_endpoint) }}">{{ hero.primary_label }} <span aria-hidden="true">↗</span></a>
+        <a class="hero-text-link" href="{{ url_for(hero.secondary_endpoint) }}">{{ hero.secondary_label }} <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hero-orbit"></div>
+      <div class="hero-crest">
+        <img src="{{ url_for('club_logo') }}" alt="" />
+      </div>
+      <span class="visual-star">✦</span>
+    </div>
+    <div class="hero-index"><span>01</span> / {{ site.brand_primary }}</div>
+  </section>
 
-      <section class="values-section" id="values">
-        <div class="section-wrap">
-          <div class="section-heading" data-reveal>
-            <div>
-              <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site['values'].eyebrow }}</p>
-              <h2>{{ site['values'].title }}</h2>
-            </div>
-            <span class="section-heading__crest" aria-hidden="true">✳</span>
-          </div>
-          <div class="values-grid">
-            {% for item in site['values']['items'] %}
-              <article class="value-card" data-reveal>
-                <span class="value-card__number">{{ item.number }}</span>
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.description }}</p>
-                <span class="value-card__arrow" aria-hidden="true">↗</span>
-              </article>
-            {% endfor %}
-          </div>
-        </div>
-      </section>
+  <section class="match-strip" id="match-centre" aria-label="Match centre">
+    <article class="match-item">
+      <span class="match-label"><i></i> {{ match.next_label }}</span>
+      <div class="match-detail">
+        <img src="{{ url_for('club_logo') }}" alt="" />
+        {% if next_fixture %}
+          <strong>{{ next_fixture.home_team }}</strong>
+          <span class="versus">VS</span>
+          <span class="opponent-placeholder">{{ next_fixture.away_team }}</span>
+        {% else %}
+          <strong>{{ site.short_name }}</strong>
+          <span class="versus">VS</span>
+          <span class="opponent-placeholder">{{ match.opponent }}</span>
+        {% endif %}
+      </div>
+      <span class="match-status">{% if next_fixture %}{{ next_fixture.date }} · {{ next_fixture.competition }}{% else %}{{ match.fixture_status }}{% endif %}</span>
+    </article>
+    <div class="match-divider" aria-hidden="true"></div>
+    <article class="match-item result-item">
+      <span class="match-label">{{ match.result_label }}</span>
+      <div class="result-detail">
+        {% if latest_result %}
+          <span class="result-score">{{ latest_result.home_score }} <i>:</i> {{ latest_result.away_score }}</span>
+          <span>{{ latest_result.home_team }} · {{ latest_result.away_team }}</span>
+        {% else %}
+          <span class="result-score">— <i>:</i> —</span>
+          <span>{{ match.result_status }}</span>
+        {% endif %}
+      </div>
+      <a href="{{ url_for('news') }}" class="match-link">{{ match.updates_label }} <span aria-hidden="true">↗</span></a>
+    </article>
+    <a class="all-fixtures" href="{{ url_for('fixtures') }}" aria-label="View fixtures and results">
+      <span>FIXTURES<br />&amp; RESULTS</span><b aria-hidden="true">↗</b>
+    </a>
+  </section>
 
-      <section class="stats-section section-wrap" aria-label="Our club">
-        {% for item in site.stats %}
-          <div class="stat" data-reveal>
-            <span class="stat__value">{{ item.value }}</span>
-            <span class="stat__label">{{ item.label }}</span>
-          </div>
-        {% endfor %}
-      </section>
+  <section class="news-section section-wrap" id="news">
+    <div class="section-heading">
+      <div>
+        <p class="section-kicker"><span>01</span> {{ news.kicker }}</p>
+        <h2>{{ news.heading }} <em>{{ news.highlight }}</em></h2>
+      </div>
+      <a class="underlined-link" href="{{ url_for('news') }}">{{ news.all_label }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="news-grid">
+      {% for card in news.cards %}
+        <article class="news-card{% if loop.first %} news-card-feature{% endif %}">
+          <a class="news-art news-art-{{ card.art }}" href="{{ url_for(card.endpoint) }}" aria-label="{{ card.title }}">
+            <span class="art-label">{{ card.art_label }}</span>
+            {% if card.art == "team" %}
+              <span class="art-big-type">{{ card.art_title_lines[0] }}<br />{{ card.art_title_lines[1] }}</span>
+              <img src="{{ url_for('club_logo') }}" alt="" />
+            {% elif card.art == "shop" %}
+              <span class="shop-art-title">
+                {% for line in card.art_title_lines %}
+                  {% if loop.index0 == card.art_highlight_line %}<b>{{ line }}</b>{% else %}{{ line }}{% endif %}{% if not loop.last %}<br />{% endif %}
+                {% endfor %}
+              </span>
+              <span class="shop-art-mark" aria-hidden="true">{{ site.short_name }}</span>
+            {% else %}
+              <span class="matchday-art-title">
+                {% for line in card.art_title_lines %}
+                  {% if loop.index0 == card.art_highlight_line %}<b>{{ line }}</b>{% else %}{{ line }}{% endif %}{% if not loop.last %}<br />{% endif %}
+                {% endfor %}
+              </span>
+              <span class="matchday-art-ball" aria-hidden="true">⚽</span>
+            {% endif %}
+            <span class="art-corner">{{ site.short_name }} / {{ "%02d"|format(loop.index) }}</span>
+          </a>
+          <div class="news-meta"><span>{{ card.category }}</span><span>{{ card.byline }}</span></div>
+          <h3><a href="{{ url_for(card.endpoint) }}">{{ card.title }}</a></h3>
+          <p>{{ card.description }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
 
-      <section class="join-section section-wrap" id="join">
-        <div class="join-section__content">
-          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ site.join.eyebrow }}</p>
-          <h2>{{ site.join.title }}</h2>
-          <p>{{ site.join.description }}</p>
-          <a class="button button--cream" href="{{ site.join.action.href }}">{{ site.join.action.label }} <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="join-section__seal" aria-hidden="true">
-          <img src="{{ url_for('static', filename=site.club.logo) }}" alt="">
-        </div>
-      </section>
-    </main>
+  <section class="club-band" id="club">
+    <div class="club-band-inner section-wrap">
+      <div class="club-band-mark">
+        <img src="{{ url_for('club_logo') }}" alt="" />
+      </div>
+      <div class="club-band-copy">
+        <p class="section-kicker section-kicker-light"><span>02</span> {{ club_promo.kicker }}</p>
+        <h2>{{ club_promo.title_top }}<br />{{ club_promo.title_bottom }} <em>{{ club_promo.highlight }}</em></h2>
+        <p>{{ club_promo.description }}</p>
+        <a class="button button-outline" href="{{ url_for(club_promo.endpoint) }}">{{ club_promo.link_label }} <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="club-band-decoration" aria-hidden="true">UNITED</div>
+    </div>
+  </section>
 
-    {% include "partials/footer.html" %}
-  </body>
-</html>
+  <section class="shop-promo section-wrap" id="shop">
+    <div class="shop-promo-copy">
+      <p class="section-kicker"><span>03</span> {{ shop_promo.kicker }}</p>
+      <h2>{{ shop_promo.title_top }}<br /><em>{{ shop_promo.highlight }}</em></h2>
+      <p>{{ shop_promo.description }}</p>
+      <a class="button button-primary" href="{{ url_for('shop') }}">
+        {{ shop_promo.link_label }} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <div class="shop-promo-art" aria-hidden="true">
+      <span class="promo-shirt-collar"></span>
+      <img src="{{ url_for('club_logo') }}" alt="" />
+      <span class="promo-shirt-name">{{ shop_promo.art_label }}</span>
+    </div>
+  </section>
+{% endblock %}

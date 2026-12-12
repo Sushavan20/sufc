@@ -1,334 +1,370 @@
-club:
-  name: Swades United Football Club
-  short_name: Swades United
-  logo: logo.png
-  established: "2026"
-  description: A football club built on the belief that the game is better when everyone belongs.
-
-colors:
-  burgundy: "#781b2b"
-  burgundy_dark: "#4b101c"
-  navy: "#102d50"
-  cream: "#fbf3df"
-  gold: "#d8aa4f"
-  white: "#fffdf8"
-  muted: "#6d6a64"
+site:
+  name: Swades United FC
+  short_name: SWADES UNITED FC
+  brand_primary: SWADES
+  brand_secondary: UNITED FC
+  tagline: ONE CLUB. ONE BADGE. ONE UNITED ROAR.
+  description: "Official home of Swades United FC: club news, matchday updates, and stories from the club."
+  contact_email: hello@swadesunitedfc.com
+  logo_file: logo.png
+  header_action: SHOP CLUB MERCH
+  header_action_endpoint: shop
+  navigation_cta: SHOP NOW
+  navigation_cta_endpoint: shop
+  locale: en-IN
+  currency: INR
+  currency_symbol: "₹"
+  theme_color: "#fff9e8"
+  home_footer_note: MADE FOR THE LOVE OF THE GAME
+  contact_label: GET IN TOUCH
+  home_link_label: HOME
+  back_to_top_label: HOME ↑
+  navigation_label: Main navigation
+  menu_open_label: Open navigation menu
+  menu_close_label: Close navigation menu
+  colors:
+    cream: "#fff9e8"
+    cream_deep: "#f1e8d2"
+    navy: "#082653"
+    navy_deep: "#061b3a"
+    maroon: "#8b001b"
+    maroon_deep: "#650016"
+    gold: "#f5b82e"
+    ink: "#17243a"
+    muted: "#657083"
+  fonts:
+    display: "'Quirk Free', Impact, sans-serif"
+    body: "'DM Sans', Arial, sans-serif"
 
 navigation:
-  - label: Our club
-    href: "#club"
-  - label: What we stand for
-    href: "#values"
-  - label: Get involved
-    href: "#join"
-  - label: Teams
-    href: "/teams"
+  - label: NEWS
+    endpoint: news
+  - label: THE CLUB
+    endpoint: club
+  - label: ACADEMY
+    endpoint: academy
+  - label: MEN'S TEAM
+    endpoint: mens_team
+  - label: WOMEN'S TEAM
+    endpoint: womens_team
+  - label: FIXTURES
+    endpoint: fixtures
+  - label: SHOP
+    endpoint: shop
 
-hero:
-  eyebrow: Football. Community. Pride.
-  title:
-    - One crest.
-    - One community.
-  description: A new chapter in football starts here. Swades United brings people together through a shared love of the beautiful game.
-  primary_action:
-    label: Discover our club
-    href: "#club"
-  secondary_action:
-    label: Be part of it
-    href: "#join"
-  badge: A club for everyone
+seasons:
+  - "2026-27"
+  - "2025-26"
+  - "2024-25"
 
-about:
-  eyebrow: More than a football club
-  title: Rooted in community. United by football.
-  description: Swades United Football Club is here to create a place where players, families, and supporters can grow together, on the pitch and beyond it.
-  note: Every great club starts with people who believe.
+data:
+  # Match CSV columns: team,season,date,time,competition,home_team,away_team,home_score,away_score,opponent,home_away,venue,result,scorers,opponent_logo
+  # Squad CSV columns: team,season,position,name,number,dob,nationality,place_of_birth,photo
+  # Nested CSV files live at data/<team>/<season>/; team and season may be inferred from their folder.
+  # Flat files below are retained as fallbacks for existing installations.
+  data_root: data
+  squads_csv: data/squads.csv
+  results_csv: data/results.csv
 
-values:
-  eyebrow: The Swades spirit
-  title: What brings us together
-  items:
-    - number: "01"
-      title: Togetherness
-      description: We make room for every background, every story, and everyone who loves the game.
-    - number: "02"
-      title: Commitment
-      description: We show up for one another, keep learning, and give our best in every moment.
-    - number: "03"
-      title: Respect
-      description: We play with heart, treat people with care, and let our actions speak for the badge.
+season_ui:
+  archive_label: SEASON ARCHIVE
+  select_label: SELECT SEASON
+  setup_notice: Season labels are examples. Replace them with official club seasons and add confirmed results, squad lists, and kit images.
+  match_centre: MATCH CENTRE
+  players_label: THE PLAYERS
+  colours_label: CLUB COLOURS
+  results_suffix: RESULTS.
+  squad_suffix: SQUAD.
+  jerseys_suffix: JERSEYS.
+  results_empty_title: RESULTS WILL APPEAR HERE
+  results_empty_description: There are no confirmed match results published for this season yet.
+  squad_empty_title: SQUAD ANNOUNCEMENT COMING SOON
+  squad_empty_description: Official player and staff profiles will be added when confirmed by the club.
+  jerseys_notice: Illustrative kit previews only. These are not confirmed team jerseys.
+  home_jersey: HOME JERSEY
+  away_jersey: AWAY JERSEY
+  home_kit_label: HOME
+  away_kit_label: AWAY
+  page_home_link: ← BACK TO THE CLUB HOME
+  breadcrumb_home: HOME
+  setup_number: "01"
+  panel_number: "02"
+  title_suffix: SEASON.
+  demo_jersey_prefix: KIT
+  fixture_empty_title: FIXTURE DETAILS COMING SOON
+  fixture_empty_description: Match schedules and confirmed results will appear here.
+  results_table:
+    - DATE
+    - COMPETITION
+    - TEAM
+    - SEASON
+    - HOME
+    - AWAY
+    - SCORE
+  season_results_table:
+    - DATE
+    - COMPETITION
+    - HOME
+    - AWAY
+    - SCORE
+  squad_table:
+    - "#"
+    - PLAYER
+    - POSITION
+    - NATIONALITY
+  results_tab: RESULTS
+  squad_tab: SQUAD
+  jerseys_tab: JERSEYS
+  size_label: SIZE
 
-stats:
-  - value: "2026"
-    label: The journey begins
-  - value: "1"
-    label: Club, one community
-  - value: "∞"
-    label: Room to belong
+content:
+  home:
+    hero:
+      kicker: THE PRIDE OF SWADES
+      title_top: THIS IS
+      title_middle: OUR
+      title_highlight: UNITED
+      title_bottom: HOME.
+      description: Every badge has a story. Ours is written by the people who stand together, play together, and call Swades United home.
+      primary_label: EXPLORE THE CLUB
+      primary_endpoint: club
+      secondary_label: MATCH CENTRE
+      secondary_endpoint: fixtures
+    match:
+      next_label: NEXT FIXTURE
+      opponent: OPPONENT TBA
+      fixture_status: FIXTURE TO BE ANNOUNCED
+      result_label: LATEST RESULT
+      result_status: CHECK BACK FOR CLUB UPDATES
+      updates_label: CLUB UPDATES
+    news:
+      kicker: FROM THE CLUB
+      heading: THE LATEST
+      highlight: NEWS.
+      all_label: ALL CLUB UPDATES
+      cards:
+        - category: CLUB STORY
+          byline: SWADES UNITED FC
+          title: More than a badge. This is our club.
+          description: Meet the spirit, the people, and the shared purpose behind Swades United.
+          art_label: THE CLUB
+          art_title_lines:
+            - UNITED
+            - WE PLAY.
+          art: team
+          endpoint: club
+        - category: CLUB SHOP
+          byline: MERCHANDISE
+          title: Wear the Swades colours.
+          description: Jerseys, supporter gear, and club accessories in the official shop.
+          art_label: OFFICIAL CLUB SHOP
+          art_title_lines:
+            - WEAR THE
+            - COLOURS.
+          art_highlight_line: 1
+          art: shop
+          endpoint: shop
+        - category: FIRST TEAM
+          byline: UPDATES
+          title: Meet the men's team.
+          description: Explore the men's team season, squad, results, and jerseys.
+          art_label: MATCHDAY
+          art_title_lines:
+            - THE
+            - GAME
+            - AWAITS.
+          art_highlight_line: 2
+          art: matchday
+          endpoint: mens_team
+    club_promo:
+      kicker: OUR VALUES
+      title_top: ONE CREST.
+      title_bottom: A THOUSAND
+      highlight: HEARTS.
+      description: We are built on togetherness, respect, and the belief that football is better when our people are part of it.
+      link_label: OUR CLUB, OUR PEOPLE
+      endpoint: club
+    shop_promo:
+      kicker: OFFICIAL CLUB SHOP
+      title_top: WEAR YOUR
+      highlight: COLOURS.
+      description: From matchday jerseys to everyday accessories, find your Swades United colours in the club shop.
+      link_label: SHOP THE COLLECTION
+      art_label: SWADES UNITED
 
-join:
-  eyebrow: The next chapter is yours
-  title: There’s a place for you at Swades.
-  description: Come along, get to know the club, and help us build something worth being proud of.
-  action:
-    label: Get in touch
-    href: "mailto:hello@swadesunitedfc.com"
-
-footer:
-  message: One club. One community. United by football.
-  copyright: "© 2026 Swades United Football Club"
-  partners:
-    - role: Kit Partner
-      name: Decathlon
-      logo: partner-logos/decathlon.png
-    - role: Title Partner
-      name: Sarvam AI
-      logo: partner-logos/sarvam-ai.png
-  associated_sponsors: []
-
-shared_jerseys:
-  - name: Home jersey · Player
-    image: shared/jerseys/2025-26-2026-27/home-player.png
-  - name: Home jersey · Goalkeeper
-    image: shared/jerseys/2025-26-2026-27/home-goalkeeper.png
-  - name: Away jersey · Player
-    image: shared/jerseys/2025-26-2026-27/away-player.png
-  - name: Away jersey · Goalkeeper
-    image: shared/jerseys/2025-26-2026-27/away-goalkeeper.png
-  - name: Training kit · Player
-    image: shared/jerseys/2025-26-2026-27/training-player.png
+pages:
+  news:
+    title: CLUB NEWS
+    kicker: LATEST FROM THE CLUB
+    heading: THE LATEST NEWS.
+    description: Official Swades United FC announcements, team news, and club stories will appear here.
+    kind: news
+    cards:
+      - category: CLUB ANNOUNCEMENTS
+        title: News from Swades United
+        description: Club announcements and important updates will be shared here.
+      - category: FIRST TEAM
+        title: Team updates
+        description: First-team news and matchday notes will be added when confirmed.
+      - category: CLUB STORIES
+        title: Stories from Swades United
+        description: Club features and supporter stories belong here.
+  club:
+    title: THE CLUB
+    kicker: OUR CLUB. OUR PEOPLE.
+    heading: MORE THAN A BADGE.
+    description: Swades United FC is built around the people who stand together for the love of football.
+    kind: cards
+    cards:
+      - category: TOGETHERNESS
+        title: One team, one family
+        description: Players, supporters, and neighbours all have a place in our club.
+      - category: BELIEF
+        title: Play with purpose
+        description: We bring energy, respect, and heart to every minute.
+      - category: PRIDE
+        title: Our badge, our promise
+        description: We represent our club with pride, on and off the pitch.
+  fixtures:
+    title: FIXTURES & RESULTS
+    kicker: MATCH CENTRE
+    heading: EVERY MATCH. EVERY MOMENT.
+    description: Follow upcoming fixtures and results from Swades United FC.
+    kind: fixtures
 
 teams:
-  - id: men
-    label: Men's Team
-    description: Follow the Swades United men's first team across its seasons.
-    seasons:
-      - id: "2025-26"
-        label: "2025/26 Season"
-        eyebrow: Men's first team
-        description: "Fixtures, squad, and kits for the men's 2025/26 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: Team kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow Swades United fixtures, results, and goalscorers."
-          empty_message: "Fixtures and matchday details will be announced soon."
-          csv: data/teams/men/2025-26/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the Swades United men's squad for the 2025/26 season."
-          empty_message: Squad profiles will be announced soon.
-          csv: data/teams/men/2025-26/roster.csv
+  academy:
+    title: ACADEMY
+    kicker: THE NEXT GENERATION
+    heading: THE FUTURE STARTS HERE.
+    description: Follow Swades United Academy seasons, results, squads, and kit.
+    jerseys:
+      "2026-27":
+        home_image:
+        away_image:
+  mens:
+    title: MEN'S TEAM
+    kicker: SWADES UNITED
+    heading: MEN'S FIRST TEAM.
+    description: Season-by-season results, squad details, and jerseys for the men's team.
+    jerseys:
+      "2026-27":
+        home_image:
+        away_image:
+  womens:
+    title: WOMEN'S TEAM
+    kicker: SWADES UNITED
+    heading: WOMEN'S FIRST TEAM.
+    description: Season-by-season results, squad details, and jerseys for the women's team.
+    jerseys:
+      "2026-27":
+        home_image:
+        away_image:
 
-      - id: "2026-27"
-        label: "2026/27 Season"
-        eyebrow: Men's first team
-        description: "Fixtures, squad, and kits for the men's 2026/27 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: Team kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow Swades United fixtures, results, and goalscorers."
-          empty_message: "Fixtures and matchday details will be announced soon."
-          csv: data/teams/men/2026-27/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the Swades United men's squad for the 2026/27 season."
-          empty_message: Squad profiles will be announced soon.
-          csv: data/teams/men/2026-27/roster.csv
-
-  - id: women
-    label: Women's Team
-    description: Follow the Swades United women's team across its seasons.
-    seasons:
-      - id: "2025-26"
-        label: "2025/26 Season"
-        eyebrow: Women's team
-        description: "The women's team page for the 2025/26 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: Women's team kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow the women's team fixtures, results, and goalscorers."
-          empty_message: Women's team fixtures and matchday details will be announced soon.
-          csv: data/teams/women/2025-26/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the women's team squad for the 2025/26 season."
-          empty_message: Women's team squad profiles will be announced soon.
-          csv: data/teams/women/2025-26/roster.csv
-
-      - id: "2026-27"
-        label: "2026/27 Season"
-        eyebrow: Women's team
-        description: "The women's team page for the 2026/27 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: Women's team kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow the women's team fixtures, results, and goalscorers."
-          empty_message: Women's team fixtures and matchday details will be announced soon.
-          csv: data/teams/women/2026-27/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the women's team squad for the 2026/27 season."
-          empty_message: Women's team squad profiles will be announced soon.
-          csv: data/teams/women/2026-27/roster.csv
-
-  - id: u17-boys
-    label: U-17 Boys
-    description: Follow the Swades United U-17 boys academy across its seasons.
-    seasons:
-      - id: "2025-26"
-        label: "2025/26 Season"
-        eyebrow: U-17 boys academy
-        description: "The U-17 boys academy page for the 2025/26 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: U-17 boys academy kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow U-17 boys academy fixtures, results, and goalscorers."
-          empty_message: U-17 boys academy fixtures and matchday details will be announced soon.
-          csv: data/teams/u17-boys/2025-26/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the U-17 boys academy squad for the 2025/26 season."
-          empty_message: U-17 boys academy squad profiles will be announced soon.
-          csv: data/teams/u17-boys/2025-26/roster.csv
-
-      - id: "2026-27"
-        label: "2026/27 Season"
-        eyebrow: U-17 boys academy
-        description: "The U-17 boys academy page for the 2026/27 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: U-17 boys academy kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow U-17 boys academy fixtures, results, and goalscorers."
-          empty_message: U-17 boys academy fixtures and matchday details will be announced soon.
-          csv: data/teams/u17-boys/2026-27/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the U-17 boys academy squad for the 2026/27 season."
-          empty_message: U-17 boys academy squad profiles will be announced soon.
-          csv: data/teams/u17-boys/2026-27/roster.csv
-
-  - id: u17-girls
-    label: U-17 Girls
-    description: Follow the Swades United U-17 girls academy across its seasons.
-    seasons:
-      - id: "2025-26"
-        label: "2025/26 Season"
-        eyebrow: U-17 girls academy
-        description: "The U-17 girls academy page for the 2025/26 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: U-17 girls academy kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow U-17 girls academy fixtures, results, and goalscorers."
-          empty_message: U-17 girls academy fixtures and matchday details will be announced soon.
-          csv: data/teams/u17-girls/2025-26/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the U-17 girls academy squad for the 2025/26 season."
-          empty_message: U-17 girls academy squad profiles will be announced soon.
-          csv: data/teams/u17-girls/2025-26/roster.csv
-
-      - id: "2026-27"
-        label: "2026/27 Season"
-        eyebrow: U-17 girls academy
-        description: "The U-17 girls academy page for the 2026/27 season."
-        tabs:
-          - id: jerseys
-            label: Jerseys
-          - id: schedule
-            label: Schedule
-          - id: players
-            label: Players
-        jerseys:
-          heading: Jerseys & training
-          description: "The club's home, away, and training kits, shared across teams and seasons."
-          empty_message: U-17 girls academy kit details will be announced soon.
-          shared: true
-        schedule:
-          heading: Fixtures & results
-          description: "Follow U-17 girls academy fixtures, results, and goalscorers."
-          empty_message: U-17 girls academy fixtures and matchday details will be announced soon.
-          csv: data/teams/u17-girls/2026-27/schedule.csv
-        players:
-          heading: Meet the squad
-          description: "Meet the U-17 girls academy squad for the 2026/27 season."
-          empty_message: U-17 girls academy squad profiles will be announced soon.
-          csv: data/teams/u17-girls/2026-27/roster.csv
-
-  
+shop:
+  title: Official Club Shop
+  description: Browse the Swades United FC demo club shop for jerseys, supporter gear, and accessories.
+  hero_kicker: WEAR THE COLOURS
+  hero_title_top: THE SWADES
+  hero_title_highlight: CLUB SHOP.
+  hero_description: Matchday kit, supporter gear, and everyday club essentials. Carry the crest wherever you go.
+  hero_button: SHOP THE COLLECTION
+  section_kicker: SWADES UNITED FC
+  section_title: FIND YOUR
+  section_highlight: COLOURS.
+  demo_notice_title: "Demo shop:"
+  demo_notice: Product details and prices are sample placeholders. No orders or payments are processed.
+  filters:
+    - label: ALL ITEMS
+      category: all
+    - label: MATCH KIT
+      category: kit
+    - label: FAN GEAR
+      category: fan-gear
+    - label: ACCESSORIES
+      category: accessories
+  sizes:
+    - S
+    - M
+    - L
+    - XL
+    - XXL
+  cart_label: YOUR BAG
+  cart_title: YOUR BAG.
+  close_cart_label: Close bag
+  filter_aria_label: Filter products
+  size_label: SIZE
+  choose_size_label: Choose a size
+  size_required_message: Choose a jersey size before adding it to your bag.
+  size_prefix: Size
+  added_to_bag_message: added to your bag.
+  remove_item_label: Remove one
+  add_item_label: Add one
+  one_size_cart_label: One size
+  sample_price_label: SAMPLE PRICE
+  one_size_label: ONE SIZE
+  add_to_bag_label: ADD TO BAG
+  sample_items_label: SAMPLE ITEMS
+  promise_kicker: BUILT AROUND THE BADGE
+  promise_title_top: MADE FOR THE
+  promise_title_highlight: SWADES FAITHFUL.
+  promise_description: Club colours, supporter essentials, and a little piece of Swades United to take with you.
+  empty_cart: Your bag is empty. Add some club colours.
+  cart_subtotal: DEMO SUBTOTAL
+  cart_disclaimer: Demo cart only. Checkout, payment, stock, and delivery are not configured.
+  checkout_label: CHECKOUT COMING SOON
+  products:
+    - id: home-jersey
+      name: Home Match Jersey
+      category: kit
+      category_label: MATCH KIT
+      price: 1599
+      tag: THE HOME COLOURS
+      art: jersey-home
+      image:
+      has_sizes: true
+    - id: away-jersey
+      name: Away Match Jersey
+      category: kit
+      category_label: MATCH KIT
+      price: 1599
+      tag: MADE TO MOVE
+      art: jersey-away
+      image:
+      has_sizes: true
+    - id: supporter-scarf
+      name: Supporter Scarf
+      category: fan-gear
+      category_label: FAN GEAR
+      price: 699
+      tag: RAISE YOUR COLOURS
+      art: scarf
+      image:
+      has_sizes: false
+    - id: club-cap
+      name: Club Cap
+      category: accessories
+      category_label: ACCESSORIES
+      price: 799
+      tag: EVERYDAY PRIDE
+      art: cap
+      image:
+      has_sizes: false
+    - id: crest-pin
+      name: Crest Pin
+      category: accessories
+      category_label: ACCESSORIES
+      price: 299
+      tag: SMALL BADGE. BIG PRIDE.
+      art: pin
+      image:
+      has_sizes: false
+    - id: training-bottle
+      name: Training Bottle
+      category: accessories
+      category_label: ACCESSORIES
+      price: 499
+      tag: READY FOR THE SESSION
+      art: bottle
+      image:
+      has_sizes: false

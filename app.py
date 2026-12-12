@@ -1,287 +1,374 @@
 import csv
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 import yaml
-from flask import Flask, abort, redirect, render_template, url_for
+from flask import Flask, abort, redirect, render_template, request, send_from_directory, url_for
 
 
-BASE_DIR = Path(__file__).resolve().parent
-app = Flask(__name__, static_folder="assets", static_url_path="/assets")
+ROOT = Path(__file__).resolve().parent
+CONFIG_PATH = ROOT / "config.yml"
 
 
-def load_site_config():
-    with (BASE_DIR / "config.yml").open(encoding="utf-8") as config_file:
-        return yaml.safe_load(config_file)
+def load_config():
+    with CONFIG_PATH.open(encoding="utf-8") as config_file:
+        config = yaml.safe_load(config_file)
+    if not isinstance(config, dict):
+        raise ValueError(f"{CONFIG_PATH} must contain a YAML mapping.")
 
-
-def load_player_roster(csv_path):
-    required_columns = {
-        "position",
-        "name",
-        "number",
-        "dob",
-        "nationality",
-        "place_of_birth",
+    required_sections = {
+        "content",
+        "data",
+        "navigation",
+        "pages",
+        "seasons",
+        "shop",
+        "site",
+        "teams",
     }
-    required_values = required_columns - {"place_of_birth"}
-    today = date.today()
+    missing_sections = required_sections.difference(config)
+    if missing_sections:
+        raise ValueError(
+            f"{CONFIG_PATH} is missing sections: {', '.join(sorted(missing_sections))}"
+        )
+    return config
 
-    with csv_path.open(encoding="utf-8-sig", newline="") as roster_file:
-        reader = csv.DictReader(roster_file)
-        missing_fields = required_columns - {"opponent_logo"} - set(reader.fieldnames or [])
+
+CONFIG = load_config()
+SITE = CONFIG["site"]
+
+app = Flask(__name__)
+
+
+def read_csv_rows(filename, required_fields, team_key=None, season=None):
+    csv_path = Path(filename)
+    if not csv_path.is_absolute():
+        csv_path = ROOT / csv_path
+    if not csv_path.exists():
+        return []
+
+    with csv_path.open(encoding="utf-8-sig", newline="") as csv_file:
+        reader = csv.DictReader(csv_file)
+        if reader.fieldnames is None:
+            raise ValueError(f"{csv_path} must include a CSV header row.")
+        optional_path_fields = {"team", "season"}
+        missing_fields = set(required_fields).difference(reader.fieldnames)
+        missing_fields.difference_update(
+            optional_path_fields if team_key is not None or season is not None else set()
+        )
         if missing_fields:
-            missing = ", ".join(sorted(missing_fields))
-            raise ValueError(f"{csv_path} is missing required columns: {missing}")
-
-        roster = []
-        for line_number, row in enumerate(reader, start=2):
-            player = {field: (row[field] or "").strip() for field in required_columns}
-            player["photo"] = (row.get("photo") or "").strip()
-            try:
-                player_dob = date.fromisoformat(player["dob"])
-            except ValueError as error:
-                raise ValueError(
-                    f"{csv_path} has an invalid DOB on line {line_number}: "
-                    f"{player['dob']!r}; use YYYY-MM-DD"
-                ) from error
-
-            if player_dob > today:
-                raise ValueError(
-                    f"{csv_path} has a future DOB on line {line_number}: "
-                    f"{player['dob']!r}"
-                )
-            if any(not player[field] for field in required_values):
-                raise ValueError(
-                    f"{csv_path} has an empty required value on line {line_number}"
-                )
-            try:
-                int(player["number"])
-            except ValueError as error:
-                raise ValueError(
-                    f"{csv_path} has a non-numeric squad number on line {line_number}: "
-                    f"{player['number']!r}"
-                ) from error
-
-            player["dob"] = player_dob
-            player["age"] = today.year - player_dob.year - (
-                (today.month, today.day) < (player_dob.month, player_dob.day)
+            raise ValueError(
+                f"{csv_path} is missing columns: {', '.join(sorted(missing_fields))}"
             )
-            roster.append(player)
 
-    roster.sort(key=lambda player: int(player["number"]))
-    return roster
-
-
-def parse_result_score(result):
-    if not result:
-        return None
-    try:
-        values = result.replace("–", "-").split("-", 1)
-        if len(values) != 2:
-            return None
-        return tuple(int(value.strip()) for value in values)
-    except (TypeError, ValueError):
-        return None
-
-
-def classify_result(result):
-    score = parse_result_score(result)
-    if score is None:
-        return ""
-    swades_goals, opponent_goals = score
-    if swades_goals > opponent_goals:
-        return "win"
-    if swades_goals < opponent_goals:
-        return "loss"
-    return "draw"
-
-
-def build_competition_summaries(matches):
-    summaries = {}
-    scorer_totals = {}
-
-    for match in matches:
-        competition = match["competition"]
-        if competition not in summaries:
-            summaries[competition] = {
-                "played": 0,
-                "won": 0,
-                "drawn": 0,
-                "lost": 0,
-                "goals_for": 0,
-                "goals_against": 0,
+        rows = []
+        for line_number, row in enumerate(reader, start=2):
+            if None in row:
+                raise ValueError(
+                    f"{csv_path}:{line_number} has more values than the header."
+                )
+            clean_row = {
+                key: (value or "").strip()
+                for key, value in row.items()
+                if key is not None
             }
-            scorer_totals[competition] = {}
+            if team_key is not None:
+                clean_row.setdefault("team", team_key)
+                clean_row["team"] = clean_row["team"] or team_key
+            if season is not None:
+                clean_row.setdefault("season", season)
+                clean_row["season"] = clean_row["season"] or season
+            if any(clean_row.values()):
+                rows.append(clean_row)
+        return rows
 
-        score = parse_result_score(match["result"])
-        if score is None:
+
+def nested_csv_path(team_key, season, csv_name):
+    return ROOT / "data" / team_key / season / csv_name
+
+
+def load_team_season_rows(team_key, season, csv_name, required_fields):
+    nested_path = nested_csv_path(team_key, season, csv_name)
+    if nested_path.exists():
+        return read_csv_rows(
+            nested_path,
+            required_fields,
+            team_key=team_key,
+            season=season,
+        )
+
+    flat_filename = CONFIG["data"].get(
+        "squads_csv" if csv_name == "squads.csv" else "results_csv"
+    )
+    if not flat_filename:
+        return []
+    return [
+        row
+        for row in read_csv_rows(flat_filename, required_fields)
+        if row["team"] == team_key
+        and row["season"] == season
+    ]
+
+
+def load_all_rows(csv_name, required_fields):
+    rows = []
+    for team_key in CONFIG["teams"]:
+        for season in CONFIG["seasons"]:
+            nested_path = nested_csv_path(team_key, season, csv_name)
+            if nested_path.exists():
+                rows.extend(
+                    read_csv_rows(
+                        nested_path,
+                        required_fields,
+                        team_key=team_key,
+                        season=season,
+                    )
+                )
+
+    flat_filename = CONFIG["data"].get(
+        "squads_csv" if csv_name == "squads.csv" else "results_csv"
+    )
+    if rows:
+        return rows
+    if flat_filename:
+        return read_csv_rows(flat_filename, required_fields)
+    return rows
+
+
+def season_page(team_key):
+    teams = CONFIG["teams"]
+    if team_key not in teams:
+        abort(404)
+
+    team = teams[team_key]
+    seasons = CONFIG["seasons"]
+    selected_season = request.args.get("season", seasons[0])
+    if selected_season not in seasons:
+        selected_season = seasons[0]
+
+    selected_view = request.args.get("view", "results")
+    if selected_view not in {"results", "squad", "jerseys"}:
+        selected_view = "results"
+
+    squads = load_team_season_rows(
+        team_key,
+        selected_season,
+        "squads.csv",
+        (
+            "team",
+            "season",
+            "name",
+            "position",
+            "number",
+            "dob",
+            "nationality",
+            "place_of_birth",
+            "photo",
+        ),
+    )
+    results = load_team_season_rows(
+        team_key,
+        selected_season,
+        "results.csv",
+        (
+            "team",
+            "season",
+            "date",
+            "competition",
+            "home_team",
+            "away_team",
+            "home_score",
+            "away_score",
+            "time",
+            "opponent",
+            "home_away",
+            "venue",
+            "result",
+            "scorers",
+            "opponent_logo",
+        ),
+    )
+    club_names = {
+        "academy": "Swades Academy",
+        "mens": "Swades United",
+        "womens": "Swades United Women",
+    }
+    club_name = club_names[team_key]
+    stats = {"played": 0, "won": 0, "drawn": 0, "lost": 0, "goals_for": 0, "goals_against": 0}
+    today = date.today()
+    for player in squads:
+        if player["dob"]:
+            birth_date = date.fromisoformat(player["dob"])
+            player["age"] = today.year - birth_date.year - (
+                (today.month, today.day) < (birth_date.month, birth_date.day)
+            )
+            player["display_dob"] = birth_date.strftime("%d %b %Y").upper()
+        else:
+            player["age"] = "Not listed"
+            player["display_dob"] = "Not listed"
+
+    for result in results:
+        result["display_date"] = date.fromisoformat(result["date"]).strftime(
+            "%d %b %Y"
+        ).lstrip("0")
+        result["opponent_initials"] = "".join(
+            word[0] for word in result["opponent"].split()[:2]
+        ).upper()
+        if result["home_score"] == "" or result["away_score"] == "":
+            result["outcome"] = "upcoming"
             continue
 
-        goals_for, goals_against = score
-        summary = summaries[competition]
-        summary["played"] += 1
-        summary["goals_for"] += goals_for
-        summary["goals_against"] += goals_against
+        home_score = int(result["home_score"])
+        away_score = int(result["away_score"])
+        is_home = result["home_team"] == club_name
+        goals_for, goals_against = (
+            (home_score, away_score) if is_home else (away_score, home_score)
+        )
+        result["outcome"] = (
+            "won" if goals_for > goals_against
+            else "lost" if goals_for < goals_against
+            else "drawn"
+        )
+        stats["played"] += 1
+        stats[result["outcome"]] += 1
+        stats["goals_for"] += goals_for
+        stats["goals_against"] += goals_against
 
-        result_status = classify_result(match["result"])
-        if result_status == "win":
-            summary["won"] += 1
-        elif result_status == "draw":
-            summary["drawn"] += 1
-        elif result_status == "loss":
-            summary["lost"] += 1
+    return render_template(
+        "season.html",
+        page=team,
+        team_key=team_key,
+        seasons=seasons,
+        selected_season=selected_season,
+        selected_view=selected_view,
+        stats=stats,
+        positions=sorted({player["position"] for player in squads}),
+        opponents=sorted({row["opponent"] for row in results}),
+        scorers=sorted({
+            scorer.strip()
+            for row in results
+            for scorer in row["scorers"].split(";")
+            if scorer.strip() and scorer.strip() != "—"
+        }),
+        squad=[
+            row
+            for row in squads
+            if row["team"] == team_key and row["season"] == selected_season
+        ],
+        results=[
+            row
+            for row in results
+            if row["team"] == team_key and row["season"] == selected_season
+        ],
+        jerseys=team.get("jerseys", {}).get(selected_season, {}),
+    )
 
-        for scorer in match["scorers"]:
-            name = scorer["name"]
-            scorer_totals[competition][name] = (
-                scorer_totals[competition].get(name, 0) + 1
-            )
 
-    for competition, summary in summaries.items():
-        summary["top_scorers"] = [
-            {"name": name, "goals": goals}
-            for name, goals in sorted(
-                scorer_totals[competition].items(),
-                key=lambda item: (-item[1], item[0].casefold()),
-            )[:3]
-        ]
-
-    return summaries
-
-
-def load_schedule(csv_path):
-    required_columns = {
-        "date",
-        "time",
-        "opponent",
-        "home_away",
-        "venue",
-        "competition",
-        "result",
-        "scorers",
-        "opponent_logo",
+@app.context_processor
+def inject_config():
+    return {
+        "site": SITE,
+        "navigation": CONFIG["navigation"],
+        "content": CONFIG["content"],
+        "season_ui": CONFIG["season_ui"],
+        "shop_config": CONFIG["shop"],
+        "teams": CONFIG["teams"],
     }
-
-    with csv_path.open(encoding="utf-8-sig", newline="") as schedule_file:
-        reader = csv.DictReader(schedule_file)
-        missing_fields = required_columns - set(reader.fieldnames or [])
-        if missing_fields:
-            missing = ", ".join(sorted(missing_fields))
-            raise ValueError(f"{csv_path} is missing required columns: {missing}")
-
-        matches = []
-        for line_number, row in enumerate(reader, start=2):
-            match = {
-                field: (row[field] or "").strip()
-                for field in required_columns - {"opponent_logo"}
-            }
-            match["opponent_logo"] = (row.get("opponent_logo") or "").strip()
-            match["result_status"] = classify_result(match["result"])
-            if not match["date"] or not match["opponent"]:
-                raise ValueError(
-                    f"{csv_path} has an empty date or opponent on line {line_number}"
-                )
-            try:
-                match_date = date.fromisoformat(match["date"])
-            except ValueError as error:
-                raise ValueError(
-                    f"{csv_path} has an invalid date on line {line_number}: "
-                    f"{match['date']!r}; use YYYY-MM-DD"
-                ) from error
-
-            if match["time"]:
-                try:
-                    datetime.strptime(match["time"], "%H:%M")
-                except ValueError as error:
-                    raise ValueError(
-                        f"{csv_path} has an invalid kickoff time on line {line_number}: "
-                        f"{match['time']!r}; use HH:MM"
-                    ) from error
-
-            scorers = []
-            if match["scorers"]:
-                for entry in match["scorers"].split(";"):
-                    name, separator, minute = entry.rpartition("|")
-                    if not separator or not name.strip() or not minute.strip():
-                        raise ValueError(
-                            f"{csv_path} has an invalid scorer on line {line_number}: "
-                            f"{entry!r}; use Name|minute"
-                        )
-                    scorers.append(
-                        {"name": name.strip(), "minute": minute.strip()}
-                    )
-
-            match["date"] = match_date
-            match["scorers"] = scorers
-            matches.append(match)
-
-    matches.sort(key=lambda match: (match["date"], match["time"] or "99:99"))
-    return matches
 
 
 @app.get("/")
 def home():
-    site_config = load_site_config()
-    return render_template("index.html", site=site_config)
-
-
-@app.get("/teams")
-def teams_page():
-    site_config = load_site_config()
-    return render_template("teams.html", site=site_config)
-
-
-@app.get("/teams/<team_id>")
-def team_page(team_id):
-    site_config = load_site_config()
-    team = next(
-        (item for item in site_config.get("teams", []) if item["id"] == team_id),
-        None,
+    results = load_all_rows(
+        "results.csv",
+        (
+            "team",
+            "season",
+            "date",
+            "competition",
+            "home_team",
+            "away_team",
+            "home_score",
+            "away_score",
+        ),
     )
-    if team is None:
-        abort(404)
-    return render_template("team.html", site=site_config, team=team)
+    played = [
+        row for row in results if row["home_score"] != "" and row["away_score"] != ""
+    ]
+    upcoming = [
+        row for row in results if row["date"] >= date.today().isoformat()
+        and (row["home_score"] == "" or row["away_score"] == "")
+    ]
+    return render_template(
+        "index.html",
+        latest_result=max(played, key=lambda row: row["date"], default=None),
+        next_fixture=min(upcoming, key=lambda row: row["date"], default=None),
+    )
 
 
-@app.get("/teams/<team_id>/<season_id>")
-def team_season_page(team_id, season_id):
-    site_config = load_site_config()
-    team = next(
-        (item for item in site_config.get("teams", []) if item["id"] == team_id),
-        None,
-    )
-    if team is None:
-        abort(404)
-    season = next(
-        (item for item in team.get("seasons", []) if item["id"] == season_id),
-        None,
-    )
-    if season is None:
-        abort(404)
-    season["schedule"]["matches"] = load_schedule(
-        BASE_DIR / season["schedule"]["csv"]
-    )
-    season["schedule"]["summaries"] = build_competition_summaries(
-        season["schedule"]["matches"]
-    )
-    season["players"]["roster"] = load_player_roster(
-        BASE_DIR / season["players"]["csv"]
+@app.get("/news")
+def news():
+    return render_template("section.html", page=CONFIG["pages"]["news"])
+
+
+@app.get("/club")
+def club():
+    return render_template("section.html", page=CONFIG["pages"]["club"])
+
+
+@app.get("/team")
+def team():
+    return redirect(url_for("mens_team"), code=302)
+
+
+@app.get("/academy")
+def academy():
+    return season_page("academy")
+
+
+@app.get("/team/mens")
+def mens_team():
+    return season_page("mens")
+
+
+@app.get("/team/womens")
+def womens_team():
+    return season_page("womens")
+
+
+@app.get("/fixtures")
+def fixtures():
+    results = load_all_rows(
+        "results.csv",
+        (
+            "team",
+            "season",
+            "date",
+            "competition",
+            "home_team",
+            "away_team",
+            "home_score",
+            "away_score",
+        ),
     )
     return render_template(
-        "season.html",
-        site=site_config,
-        team=team,
-        season=season,
+        "section.html",
+        page=CONFIG["pages"]["fixtures"],
+        results=sorted(results, key=lambda row: row["date"], reverse=True),
     )
 
 
-@app.get("/season/<season_id>")
-def legacy_season_page(season_id):
-    return redirect(
-        url_for("team_season_page", team_id="men", season_id=season_id),
-        code=301,
+@app.get("/shop")
+def shop():
+    return render_template(
+        "shop.html",
+        products=CONFIG["shop"]["products"],
+        shop_config=CONFIG["shop"],
     )
+
+
+@app.get("/logo.png")
+def club_logo():
+    return send_from_directory(ROOT, SITE["logo_file"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+
+{% block content %}
+  <section class="inner-page-hero">
+    <div class="inner-page-hero-pattern" aria-hidden="true">SU</div>
+    <div class="inner-page-hero-content">
+      <p class="eyebrow"><span></span> {{ page.kicker }}</p>
+      <h1>{{ page.heading }}</h1>
+      <p>{{ page.description }}</p>
+    </div>
+    <div class="page-breadcrumb"><a href="{{ url_for('home') }}">{{ season_ui.breadcrumb_home }}</a><span>/</span>{{ page.title }}</div>
+  </section>
+
+  <section class="inner-page-content section-wrap">
+    {% if page.kind == "fixtures" %}
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker"><span>{{ season_ui.setup_number }}</span> {{ season_ui.match_centre }}</p>
+          <h2>{{ page.heading }}</h2>
+        </div>
+      </div>
+      {% if results %}
+        <div class="season-table-wrap">
+          <table class="season-data-table">
+            <thead>
+              <tr>{% for heading in season_ui.results_table %}<th>{{ heading }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody>
+              {% for result in results %}
+                <tr>
+                  <td>{{ result.date }}</td>
+                  <td>{{ result.competition }}</td>
+                  <td>{{ teams[result.team].title if result.team in teams else result.team }}</td>
+                  <td>{{ result.season }}</td>
+                  <td>{{ result.home_team }}</td>
+                  <td>{{ result.away_team }}</td>
+                  <td>{% if result.home_score and result.away_score %}{{ result.home_score }} - {{ result.away_score }}{% else %}VS{% endif %}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="season-empty">
+          <span class="season-empty-icon" aria-hidden="true">VS</span>
+          <h4>{{ season_ui.fixture_empty_title }}</h4>
+          <p>{{ season_ui.fixture_empty_description }}</p>
+        </div>
+      {% endif %}
+    {% elif page.kind == "empty" %}
+      <div class="page-empty-state">
+        <span class="empty-state-mark" aria-hidden="true">✦</span>
+        <p class="section-kicker"><span>01</span> {{ page.title }}</p>
+        <h2>{{ page.empty_title }}</h2>
+        <p>{{ page.empty_description }}</p>
+        <a class="button button-primary" href="{{ url_for('news') }}">LATEST CLUB NEWS <span aria-hidden="true">↗</span></a>
+      </div>
+    {% else %}
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker"><span>{{ season_ui.setup_number }}</span> {{ page.kicker }}</p>
+          <h2>{{ page.title }} <em>AT A GLANCE.</em></h2>
+        </div>
+      </div>
+      <div class="page-card-grid">
+        {% for card in page.cards %}
+          <article class="page-info-card">
+            <span class="page-card-category">{{ card.category }}</span>
+            <h2>{{ card.title }}</h2>
+            <p>{{ card.description }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <a class="page-home-link" href="{{ url_for('home') }}">{{ season_ui.page_home_link }}</a>
+  </section>
+{% endblock %}

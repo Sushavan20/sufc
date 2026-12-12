@@ -1,465 +1,250 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ season.description }}">
-    <meta name="theme-color" content="{{ site.colors.burgundy }}">
-    <title>{{ team.label }} · {{ season.label }} | {{ site.club.name }}</title>
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename=site.club.logo) }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
-    <script src="{{ url_for('static', filename='site.js') }}" defer></script>
-    <style>
-      :root {
-        --burgundy: {{ site.colors.burgundy }};
-        --burgundy-dark: {{ site.colors.burgundy_dark }};
-        --navy: {{ site.colors.navy }};
-        --cream: {{ site.colors.cream }};
-        --gold: {{ site.colors.gold }};
-        --white: {{ site.colors.white }};
-        --muted: {{ site.colors.muted }};
-      }
-    </style>
-  </head>
-  <body>
-    {% include "partials/header.html" %}
+{% extends "base.html" %}
 
-    <main>
-      <section class="season-hero">
-        <div class="section-wrap" data-reveal>
-          <p class="eyebrow eyebrow--light"><span class="eyebrow__line"></span>{{ team.label }} · {{ season.eyebrow }}</p>
-          <h1>{{ season.label }}</h1>
-          <p>{{ season.description }}</p>
-          <a class="team-back-link" href="{{ url_for('team_page', team_id=team.id) }}">All {{ team.label }} seasons</a>
-          <nav class="season-picker" aria-label="Select a {{ team.label }} season">
-            {% for option in team.seasons %}
-              <a href="{{ url_for('team_season_page', team_id=team.id, season_id=option.id) }}"{% if option.id == season.id %} aria-current="page"{% endif %}>
-                {{ option.label }}
-              </a>
-            {% endfor %}
-          </nav>
-        </div>
-      </section>
+{% block title %}{{ page.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
 
-      <section class="season-content section-wrap" aria-label="{{ season.label }} details">
-        <div class="season-tabs" role="tablist" aria-label="Season information" data-reveal>
-          {% for tab in season.tabs %}
-            <button
-              class="season-tab{% if loop.first %} is-active{% endif %}"
-              id="tab-{{ tab.id }}"
-              type="button"
-              role="tab"
-              aria-selected="{{ 'true' if loop.first else 'false' }}"
-              aria-controls="panel-{{ tab.id }}"
-              tabindex="{{ '0' if loop.first else '-1' }}"
-              data-season-tab="{{ tab.id }}"
-            >{{ tab.label }}</button>
+{% block content %}
+  {% set ui = season_ui %}
+  <section class="inner-page-hero season-hero">
+    <div class="inner-page-hero-pattern" aria-hidden="true">SU</div>
+    <div class="inner-page-hero-content">
+      <p class="eyebrow"><span></span> {{ page.kicker }}</p>
+      <h1>{{ page.heading }}</h1>
+      <p>{{ page.description }}</p>
+    </div>
+    <div class="page-breadcrumb"><a href="{{ url_for('home') }}">{{ ui.breadcrumb_home }}</a><span>/</span>{{ page.title }}</div>
+  </section>
+
+  <section class="season-section section-wrap">
+    <div class="season-toolbar">
+      <div>
+        <p class="section-kicker"><span>{{ ui.setup_number }}</span> {{ ui.archive_label }}</p>
+        <h2><span class="season-year">{{ selected_season|replace("-", "/") }}</span> <em>{{ ui.title_suffix }}</em></h2>
+      </div>
+      <form class="season-select-form" method="get" action="{{ url_for(request.endpoint) }}">
+        <input type="hidden" name="view" value="{{ selected_view }}" />
+        <label for="season-select">{{ ui.select_label }}</label>
+        <select id="season-select" name="season" onchange="this.form.submit()">
+          {% for season in seasons %}
+            <option value="{{ season }}" {% if season == selected_season %}selected{% endif %}>{{ season|replace("-", "/") }}</option>
           {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <p class="season-demo-note">{{ ui.setup_notice }}</p>
+
+    <nav class="season-tabs" role="tablist" aria-label="{{ page.title }} season information">
+      <a role="tab" aria-selected="{{ 'true' if selected_view == 'results' else 'false' }}" class="{{ 'is-active' if selected_view == 'results' else '' }}" href="{{ url_for(request.endpoint, season=selected_season, view='results') }}">{{ ui.results_tab }}</a>
+      <a role="tab" aria-selected="{{ 'true' if selected_view == 'squad' else 'false' }}" class="{{ 'is-active' if selected_view == 'squad' else '' }}" href="{{ url_for(request.endpoint, season=selected_season, view='squad') }}">{{ ui.squad_tab }}</a>
+      <a role="tab" aria-selected="{{ 'true' if selected_view == 'jerseys' else 'false' }}" class="{{ 'is-active' if selected_view == 'jerseys' else '' }}" href="{{ url_for(request.endpoint, season=selected_season, view='jerseys') }}">{{ ui.jerseys_tab }}</a>
+    </nav>
+
+    <div class="season-panel" role="tabpanel">
+      {% if selected_view == "results" %}
+        <div class="season-panel-heading">
+          <div>
+            <p class="section-kicker"><span>{{ ui.panel_number }}</span> {{ ui.match_centre }}</p>
+            <h3>{{ page.title }} <em>{{ ui.results_suffix }}</em></h3>
+          </div>
+          <span class="season-panel-season">{{ selected_season|replace("-", "/") }}</span>
         </div>
-
-        <section class="season-panel" id="panel-jerseys" role="tabpanel" aria-labelledby="tab-jerseys">
-          <div class="season-panel__heading">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span>{{ season.label }}</p>
-              <h2>{{ season.jerseys.heading }}</h2>
-            </div>
-            <p>{{ season.jerseys.description }}</p>
-          </div>
-          {% set jersey_items = site.shared_jerseys if season.jerseys.get('shared', false) else season['jerseys']['items'] %}
-          {% if jersey_items %}
-            <div class="jersey-grid">
-              {% for jersey in jersey_items %}
-                <article class="jersey-card" data-reveal>
-                  <button
-                    class="jersey-card__preview"
-                    type="button"
-                    data-jersey-preview
-                    data-image="{{ url_for('static', filename=jersey.image) }}"
-                    data-alt="{{ jersey.name }}"
-                    aria-label="View {{ jersey.name }} image larger"
-                  >
-                    <span class="jersey-card__image">
-                      <img src="{{ url_for('static', filename=jersey.image) }}" alt="" loading="lazy">
-                    </span>
-                  </button>
-                  <h3>{{ jersey.name }}</h3>
-                </article>
-              {% endfor %}
-            </div>
-            <dialog class="jersey-lightbox" data-jersey-lightbox aria-label="Jersey image preview">
-              <button class="jersey-lightbox__close" type="button" data-jersey-close>Close</button>
-              <img data-jersey-lightbox-image alt="">
-            </dialog>
-          {% else %}
-            <p class="season-empty">{{ season.jerseys.empty_message }}</p>
-          {% endif %}
-        </section>
-
-        <section class="season-panel" id="panel-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
-          <div class="season-panel__heading">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span>{{ season.label }}</p>
-              <h2>{{ season.schedule.heading }}</h2>
-            </div>
-            <p>{{ season.schedule.description }}</p>
-          </div>
-          {% if season.schedule.matches %}
-            <div class="fixture-tools" role="group" aria-label="Filter fixtures">
-              <label class="fixture-filter">
-                <span>Search fixtures</span>
-                <input type="search" data-fixture-search-input placeholder="Opponent, venue, scorer...">
-              </label>
-              <label class="fixture-filter">
-                <span>Opponent</span>
-                <select data-fixture-filter="opponent">
-                  <option value="">All opponents</option>
-                  {% for opponent in season.schedule.matches | map(attribute="opponent") | unique | sort %}
-                    <option value="{{ opponent }}">{{ opponent }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-              <label class="fixture-filter">
-                <span>Home or away</span>
-                <select data-fixture-filter="home-away">
-                  <option value="">Home and away</option>
-                  <option value="home">Home</option>
-                  <option value="away">Away</option>
-                </select>
-              </label>
-              <label class="fixture-filter">
-                <span>Result</span>
-                <select data-fixture-filter="result">
-                  <option value="">All results</option>
-                  <option value="win">Won</option>
-                  <option value="loss">Lost</option>
-                  <option value="draw">Drawn</option>
-                  <option value="upcoming">Upcoming</option>
-                </select>
-              </label>
-              <label class="fixture-filter">
-                <span>Goalscorer</span>
-                <select data-fixture-filter="scorer">
-                  <option value="">All goalscorers</option>
-                  {% set scorer_names = namespace(items=[]) %}
-                  {% for fixture in season.schedule.matches %}
-                    {% for scorer in fixture.scorers %}
-                      {% if scorer.name not in scorer_names.items %}
-                        {% set _ = scorer_names.items.append(scorer.name) %}
-                      {% endif %}
-                    {% endfor %}
-                  {% endfor %}
-                  {% for scorer_name in scorer_names.items | sort %}
-                    <option value="{{ scorer_name }}">{{ scorer_name }}</option>
-                  {% endfor %}
-                </select>
-              </label>
-            </div>
-            <p class="fixture-results" data-fixture-results role="status" aria-live="polite"></p>
-            {% for competition, matches in season.schedule.matches | groupby("competition") %}
-              <section class="competition-group" aria-labelledby="competition-{{ loop.index }}" data-fixture-group>
-                <h3 class="competition-heading" id="competition-{{ loop.index }}">{{ competition or "Other matches" }}</h3>
-                {% set summary = season.schedule.summaries[competition] %}
-                <section class="competition-summary" aria-label="{{ competition or 'Other matches' }} summary">
-                  <dl class="competition-summary__stats">
-                    <div><dt>Played</dt><dd>{{ summary.played }}</dd></div>
-                    <div><dt>Won</dt><dd>{{ summary.won }}</dd></div>
-                    <div><dt>Drawn</dt><dd>{{ summary.drawn }}</dd></div>
-                    <div><dt>Lost</dt><dd>{{ summary.lost }}</dd></div>
-                    <div><dt>Goals scored</dt><dd>{{ summary.goals_for }}</dd></div>
-                    <div><dt>Goals against</dt><dd>{{ summary.goals_against }}</dd></div>
-                  </dl>
-                  <div class="competition-summary__scorers">
-                    <h4>Top scorers</h4>
-                    {% if summary.top_scorers %}
-                      <ol>
-                        {% for scorer in summary.top_scorers %}
-                          <li><span>{{ scorer.name }}</span><strong>{{ scorer.goals }}</strong></li>
-                        {% endfor %}
-                      </ol>
-                    {% else %}
-                      <p>No goalscorers recorded yet.</p>
-                    {% endif %}
-                  </div>
-                </section>
-                <div class="fixture-list">
-                  {% for match in matches %}
-                    <article
-                      class="fixture-card"
-                      data-fixture-card
-                      data-fixture-opponent="{{ match.opponent }}"
-                      data-fixture-home-away="{{ match.home_away|lower }}"
-                      data-fixture-result="{{ match.result_status or 'upcoming' }}"
-                      data-fixture-scorers="{{ match.scorers | map(attribute='name') | join('|') }}"
-                      data-fixture-search="{{ match.opponent }} {{ match.venue }} {{ match.home_away }} {{ match.result }} {% for scorer in match.scorers %}{{ scorer.name }} {% endfor %}"
-                    >
-                      <time datetime="{{ match.date.isoformat() }}">{{ match.date.strftime("%d %b %Y") }}{% if match.time %} · {{ match.time }} IST{% endif %}</time>
-                      <div class="fixture-card__opponent">
-                        {% if match.opponent_logo %}
-                          {% if match.opponent_logo.lower().startswith("http://") or match.opponent_logo.lower().startswith("https://") %}
-                            <img class="fixture-card__opponent-logo" src="{{ match.opponent_logo }}" alt="{{ match.opponent }} logo" loading="lazy">
-                          {% else %}
-                            <img class="fixture-card__opponent-logo" src="{{ url_for('static', filename=match.opponent_logo) }}" alt="{{ match.opponent }} logo" loading="lazy">
-                          {% endif %}
-                        {% endif %}
-                        <h4>{{ match.opponent }}</h4>
-                      </div>
-                      {% if match.home_away or match.venue %}
-                        <div class="fixture-card__location">
-                          {% if match.home_away %}
-                            {% if match.home_away|lower == "home" %}
-                              <span class="fixture-location fixture-location--home" title="Home" aria-label="Home fixture">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v8.7a1.5 1.5 0 0 1-1.5 1.5h-4.8v-6.5H9.3V21H4.5A1.5 1.5 0 0 1 3 19.5v-8.7Z"/></svg>
-                              </span>
-                            {% else %}
-                              <span class="fixture-location fixture-location--away" title="Away" aria-label="Away fixture">
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 2.6a1.5 1.5 0 0 0-1.7-.3L3 9.7a1.5 1.5 0 0 0 .1 2.8l6.1 2.3 2.3 6.1a1.5 1.5 0 0 0 2.8.1l7.4-16.7a1.5 1.5 0 0 0-.3-1.7ZM12.7 13l-2.9-2.9 6.8-4.2-3.9 7.1Z"/></svg>
-                              </span>
-                            {% endif %}
-                          {% endif %}
-                          {% if match.venue %}<p>{{ match.venue }}</p>{% endif %}
-                        </div>
-                      {% endif %}
-                      {% if match.result %}
-                        <strong class="fixture-card__result fixture-card__result--{{ match.result_status }}" aria-label="{{ match.result_status|title if match.result_status else 'Result' }}">
-                          {% if match.result_status == "win" %}<span aria-hidden="true">W</span>
-                          {% elif match.result_status == "loss" %}<span aria-hidden="true">L</span>
-                          {% elif match.result_status == "draw" %}<span aria-hidden="true">D</span>{% endif %}
-                          {{ match.result }}
-                        </strong>
-                      {% else %}
-                        <strong class="fixture-card__upcoming">Upcoming</strong>
-                      {% endif %}
-                      {% if match.scorers %}
-                        <ul class="fixture-scorers" aria-label="Goalscorers">
-                          {% for scorer in match.scorers %}
-                            <li><span>{{ scorer.name }}</span><time>{{ scorer.minute }}'</time></li>
-                          {% endfor %}
-                        </ul>
-                      {% endif %}
-                    </article>
-                  {% endfor %}
-                </div>
-              </section>
-            {% endfor %}
-          {% else %}
-            <p class="season-empty">{{ season.schedule.empty_message }}</p>
-          {% endif %}
-        </section>
-
-        <section class="season-panel" id="panel-players" role="tabpanel" aria-labelledby="tab-players" hidden>
-          <div class="season-panel__heading">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span>{{ season.label }}</p>
-              <h2>{{ season.players.heading }}</h2>
-            </div>
-            <p>{{ season.players.description }}</p>
-          </div>
-          {% if season.players.roster %}
-            <div class="player-tools">
-              <div class="player-filters" role="group" aria-label="Filter players by position">
-                <button class="player-filter is-active" type="button" data-player-filter="all" aria-pressed="true">All positions</button>
-                {% for position in season.players.roster | map(attribute="position") | unique | sort %}
-                  <button class="player-filter" type="button" data-player-filter="{{ position }}" aria-pressed="false">{{ position }}</button>
+        {% if results %}
+          <div class="fixture-filters" data-fixture-filters>
+            <label class="fixture-search">
+              <span>SEARCH FIXTURES</span>
+              <input type="search" data-fixture-search placeholder="Opponent, venue, scorer..." />
+            </label>
+            <label>
+              <span>OPPONENT</span>
+              <select data-fixture-opponent>
+                <option value="">All opponents</option>
+                {% for opponent in opponents %}
+                  <option value="{{ opponent|lower }}">{{ opponent }}</option>
                 {% endfor %}
-              </div>
-              <label class="player-search">
-                <span>Search players</span>
-                <input type="search" data-player-search-input placeholder="Name, number, nationality...">
-              </label>
-            </div>
-            <p class="player-results" data-player-results role="status" aria-live="polite"></p>
-            <div class="player-grid">
-              {% for player in season.players.roster %}
-                <article
-                  class="player-card"
-                  data-player-card
-                  data-player-position="{{ player.position }}"
-                  data-search-text="{{ player.name }} {{ player.position }} {{ player.number }} {{ player.nationality }} {{ player.place_of_birth }} {{ player.dob.isoformat() }} {{ player.age }}"
-                >
-                  {% if player.photo %}
-                    {% if player.photo.lower().startswith("http://") or player.photo.lower().startswith("https://") %}
-                      <img class="player-card__photo" src="{{ player.photo }}" alt="{{ player.name }}" loading="lazy">
-                    {% else %}
-                      <img class="player-card__photo" src="{{ url_for('static', filename=player.photo) }}" alt="{{ player.name }}" loading="lazy">
-                    {% endif %}
+              </select>
+            </label>
+            <label>
+              <span>HOME OR AWAY</span>
+              <select data-fixture-location>
+                <option value="">Home and away</option>
+                <option value="home">Home</option>
+                <option value="away">Away</option>
+              </select>
+            </label>
+            <label>
+              <span>RESULT</span>
+              <select data-fixture-outcome>
+                <option value="">All results</option>
+                <option value="won">Won</option>
+                <option value="drawn">Drawn</option>
+                <option value="lost">Lost</option>
+                <option value="upcoming">Upcoming</option>
+              </select>
+            </label>
+            <label>
+              <span>GOALSCORER</span>
+              <select data-fixture-scorer>
+                <option value="">All goalscorers</option>
+                {% for scorer in scorers %}
+                  <option value="{{ scorer|lower }}">{{ scorer }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          </div>
+          <p class="fixture-count" data-fixture-count aria-live="polite"></p>
+          <div class="fixture-stats" aria-label="Season results summary">
+            {% for label, value in [("Played", stats.played), ("Won", stats.won), ("Drawn", stats.drawn), ("Lost", stats.lost), ("Goals scored", stats.goals_for), ("Goals against", stats.goals_against)] %}
+              <div><span>{{ label }}</span><strong>{{ value }}</strong></div>
+            {% endfor %}
+          </div>
+          <div class="match-card-grid">
+            {% for result in results %}
+              <article
+                class="match-card"
+                data-fixture-card
+                data-opponent="{{ result.opponent|lower }}"
+                data-location="{{ result.home_away|lower }}"
+                data-outcome="{{ result.outcome }}"
+                data-scorers="{{ result.scorers|lower }}"
+                data-search="{{ [result.opponent, result.venue, result.scorers, result.competition]|join(' ')|lower }}"
+              >
+                <p class="match-card-date">{{ result.display_date }} <span>·</span> {{ result.time }} IST</p>
+                <p class="match-card-competition">{{ result.competition }}</p>
+                <div class="match-card-opponent">
+                  {% if result.opponent_logo %}
+                    <img class="match-card-opponent-logo" src="{{ url_for('static', filename=result.opponent_logo) }}" alt="{{ result.opponent }} logo" />
                   {% else %}
-                    <span class="player-card__number" aria-label="Squad number {{ player.number }}">{{ player.number }}</span>
+                    <span class="match-card-opponent-logo match-card-opponent-initials" aria-hidden="true">{{ result.opponent_initials }}</span>
                   {% endif %}
-                  <h3><span class="player-card__squad-number">#{{ player.number }}</span> {{ player.name }}</h3>
-                  <p>{{ player.position }}</p>
-                  <dl class="player-card__details">
-                    <div><dt>Age</dt><dd>{{ player.age }}</dd></div>
-                    <div><dt>Date of birth</dt><dd><time datetime="{{ player.dob.isoformat() }}">{{ player.dob.strftime("%d %b %Y") }}</time></dd></div>
-                    <div><dt>Nationality</dt><dd>{{ player.nationality }}</dd></div>
-                    {% if player.place_of_birth %}
-                      <div><dt>Place of birth</dt><dd>{{ player.place_of_birth }}</dd></div>
-                    {% endif %}
-                  </dl>
-                </article>
+                  <h4>{{ result.opponent }}</h4>
+                </div>
+                <p class="match-card-venue">
+                  <span class="match-card-location-icon" aria-hidden="true">{{ "⌂" if result.home_away|lower == "home" else "↗" }}</span>
+                  {{ result.venue }}
+                </p>
+                <p class="match-card-result">
+                  {% if result.outcome == "upcoming" %}
+                    <span class="match-outcome match-outcome-upcoming">VS</span>
+                    <strong>Upcoming</strong>
+                  {% else %}
+                    <span class="match-outcome match-outcome-{{ result.outcome }}">{{ {"won": "W", "drawn": "D", "lost": "L"}[result.outcome] }}</span>
+                    <strong>{{ result.result }}</strong>
+                  {% endif %}
+                </p>
+                <ul class="match-card-scorers">
+                  {% for scorer in result.scorers.split(";") if scorer.strip() and scorer.strip() != "—" %}
+                    <li>{{ scorer.strip() }}</li>
+                  {% else %}
+                    <li class="match-card-no-scorers">No scorers recorded</li>
+                  {% endfor %}
+                </ul>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="season-empty">
+            <span class="season-empty-icon" aria-hidden="true">VS</span>
+            <h4>{{ ui.results_empty_title }}</h4>
+            <p>{{ ui.results_empty_description }}</p>
+          </div>
+        {% endif %}
+      {% elif selected_view == "squad" %}
+        <div class="season-panel-heading">
+          <div>
+            <p class="section-kicker"><span>{{ ui.panel_number }}</span> {{ ui.players_label }}</p>
+            <h3>MEET THE <em>SQUAD</em></h3>
+          </div>
+          <p class="squad-intro">Meet the {{ page.title|lower }} squad for the {{ selected_season|replace("-", "/") }} season.</p>
+          <span class="season-panel-season">{{ selected_season|replace("-", "/") }}</span>
+        </div>
+        {% if squad %}
+          <div class="player-filters" data-player-filters>
+            <div class="position-filters" aria-label="Filter players by position">
+              <button class="is-selected" type="button" data-position-filter="" aria-pressed="true">All positions</button>
+              {% for position in positions %}
+                <button type="button" data-position-filter="{{ position|lower }}" aria-pressed="false">{{ position }}</button>
               {% endfor %}
             </div>
-          {% else %}
-            <p class="season-empty">{{ season.players.empty_message }}</p>
-          {% endif %}
-        </section>
-      </section>
-    </main>
-
-    {% include "partials/footer.html" %}
-    <script>
-      const tabs = Array.from(document.querySelectorAll("[data-season-tab]"));
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      function animateSeasonPanel(panel) {
-        if (reduceMotion || typeof panel.animate !== "function") return;
-
-        panel.animate(
-          [
-            { opacity: 0, transform: "translateY(14px)" },
-            { opacity: 1, transform: "translateY(0)" }
-          ],
-          { duration: 420, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }
-        );
-
-        const cards = Array.from(
-          panel.querySelectorAll(".jersey-card, .fixture-card, .player-card")
-        );
-        cards.forEach((card, index) => {
-          card.animate(
-            [
-              { opacity: 0, transform: "translateY(12px)" },
-              { opacity: 1, transform: "translateY(0)" }
-            ],
-            {
-              duration: 440,
-              delay: Math.min(index, 5) * 45,
-              easing: "cubic-bezier(0.2, 0.7, 0.2, 1)"
-            }
-          );
-        });
-      }
-
-      function selectTab(tab, shouldAnimate = true) {
-        tabs.forEach((item) => {
-          const selected = item === tab;
-          item.classList.toggle("is-active", selected);
-          item.setAttribute("aria-selected", String(selected));
-          item.tabIndex = selected ? 0 : -1;
-          const panel = document.getElementById(item.getAttribute("aria-controls"));
-          panel.hidden = !selected;
-          if (selected && shouldAnimate) animateSeasonPanel(panel);
-        });
-      }
-
-      const initiallySelectedTab = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
-      if (initiallySelectedTab) selectTab(initiallySelectedTab);
-
-      tabs.forEach((tab, index) => {
-        tab.addEventListener("click", () => selectTab(tab));
-        tab.addEventListener("keydown", (event) => {
-          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-          event.preventDefault();
-          let nextIndex = index;
-          if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-          if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
-          if (event.key === "Home") nextIndex = 0;
-          if (event.key === "End") nextIndex = tabs.length - 1;
-          const nextTab = tabs[nextIndex];
-          nextTab.focus();
-          selectTab(nextTab);
-        });
-      });
-
-      const fixtureCards = Array.from(document.querySelectorAll("[data-fixture-card]"));
-      const fixtureGroups = Array.from(document.querySelectorAll("[data-fixture-group]"));
-      const fixtureSearch = document.querySelector("[data-fixture-search-input]");
-      const fixtureFilters = Array.from(document.querySelectorAll("[data-fixture-filter]"));
-      const fixtureResults = document.querySelector("[data-fixture-results]");
-
-      if (fixtureCards.length && fixtureSearch && fixtureResults) {
-        function filterFixtures() {
-          const query = fixtureSearch.value.trim().toLocaleLowerCase();
-          const filters = Object.fromEntries(
-            fixtureFilters.map((filter) => [filter.dataset.fixtureFilter, filter.value])
-          );
-          let visibleCount = 0;
-
-          fixtureCards.forEach((card) => {
-            const scorerNames = card.dataset.fixtureScorers
-              .split("|")
-              .map((name) => name.trim());
-            const matchesSearch = card.dataset.fixtureSearch.toLocaleLowerCase().includes(query);
-            const matchesOpponent = !filters.opponent
-              || card.dataset.fixtureOpponent === filters.opponent;
-            const matchesHomeAway = !filters["home-away"]
-              || card.dataset.fixtureHomeAway === filters["home-away"];
-            const matchesResult = !filters.result
-              || card.dataset.fixtureResult === filters.result;
-            const matchesScorer = !filters.scorer || scorerNames.includes(filters.scorer);
-
-            card.hidden = !(
-              matchesSearch
-              && matchesOpponent
-              && matchesHomeAway
-              && matchesResult
-              && matchesScorer
-            );
-            if (!card.hidden) visibleCount += 1;
-          });
-
-          fixtureGroups.forEach((group) => {
-            group.hidden = !group.querySelector("[data-fixture-card]:not([hidden])");
-          });
-
-          fixtureResults.textContent = `Showing ${visibleCount} of ${fixtureCards.length} fixtures`;
-        }
-
-        fixtureSearch.addEventListener("input", filterFixtures);
-        fixtureFilters.forEach((filter) => {
-          filter.addEventListener("change", filterFixtures);
-        });
-        filterFixtures();
-      }
-
-      const playerCards = Array.from(document.querySelectorAll("[data-player-card]"));
-      const playerFilters = Array.from(document.querySelectorAll("[data-player-filter]"));
-      const playerSearch = document.querySelector("[data-player-search-input]");
-      const playerResults = document.querySelector("[data-player-results]");
-
-      if (playerCards.length && playerSearch && playerResults) {
-        let activePosition = "all";
-
-        function filterPlayers() {
-          const query = playerSearch.value.trim().toLocaleLowerCase();
-          let visibleCount = 0;
-
-          playerCards.forEach((card) => {
-            const matchesPosition = activePosition === "all"
-              || card.dataset.playerPosition === activePosition;
-            const matchesSearch = card.dataset.searchText.toLocaleLowerCase().includes(query);
-            card.hidden = !matchesPosition || !matchesSearch;
-            if (!card.hidden) visibleCount += 1;
-          });
-
-          const label = visibleCount === 1 ? "player" : "players";
-          playerResults.textContent = `Showing ${visibleCount} of ${playerCards.length} ${label}`;
-        }
-
-        playerFilters.forEach((button) => {
-          button.addEventListener("click", () => {
-            activePosition = button.dataset.playerFilter;
-            playerFilters.forEach((filter) => {
-              const selected = filter === button;
-              filter.classList.toggle("is-active", selected);
-              filter.setAttribute("aria-pressed", String(selected));
-            });
-            filterPlayers();
-          });
-        });
-
-        playerSearch.addEventListener("input", filterPlayers);
-        filterPlayers();
-      }
-    </script>
-  </body>
-</html>
+            <label class="player-search">
+              <span>SEARCH PLAYERS</span>
+              <input type="search" data-player-search placeholder="Name, number, nationality..." />
+            </label>
+          </div>
+          <p class="player-count" data-player-count aria-live="polite"></p>
+          <div class="player-card-grid">
+            {% for player in squad %}
+              <article class="player-card" data-player-card data-position="{{ player.position|lower }}" data-search="{{ [player.name, player.number, player.nationality, player.place_of_birth]|join(' ')|lower }}">
+                <div class="player-card-photo">
+                  {% if player.photo %}
+                    <img src="{{ url_for('static', filename=player.photo) }}" alt="{{ player.name }}" />
+                  {% else %}
+                    <span class="player-photo-placeholder" aria-hidden="true">{{ player.name[:1] }}</span>
+                  {% endif %}
+                </div>
+                <div class="player-card-content">
+                  <p class="player-card-position">{{ player.position }}</p>
+                  <h4><span class="player-card-number">#{{ player.number }}</span> {{ player.name }}</h4>
+                  <dl class="player-card-details">
+                    <div><dt>AGE</dt><dd>{{ player.age }}</dd></div>
+                    <div><dt>DATE OF BIRTH</dt><dd>{{ player.display_dob or "Not listed" }}</dd></div>
+                    <div><dt>NATIONALITY</dt><dd>{{ player.nationality }}</dd></div>
+                    <div><dt>PLACE OF BIRTH</dt><dd>{{ player.place_of_birth or "Not listed" }}</dd></div>
+                  </dl>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="season-empty">
+            <span class="season-empty-icon" aria-hidden="true">XI</span>
+            <h4>{{ ui.squad_empty_title }}</h4>
+            <p>{{ ui.squad_empty_description }}</p>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="season-panel-heading">
+          <div>
+            <p class="section-kicker"><span>{{ ui.panel_number }}</span> {{ ui.colours_label }}</p>
+            <h3>{{ page.title }} <em>{{ ui.jerseys_suffix }}</em></h3>
+          </div>
+          <span class="season-panel-season">{{ selected_season|replace("-", "/") }}</span>
+        </div>
+        <p class="jersey-demo-note">{{ ui.jerseys_notice }}</p>
+        <div class="season-jersey-grid">
+          <article class="season-jersey-card">
+            <div class="season-jersey-art season-jersey-home">
+              {% if jerseys.home_image %}
+                <img class="season-jersey-photo" src="{{ url_for('static', filename=jerseys.home_image) }}" alt="{{ page.title }} {{ ui.home_jersey }}" />
+              {% else %}
+                <div class="product-object product-shirt">
+                  <span class="shirt-collar"></span>
+                  <img src="{{ url_for('club_logo') }}" alt="" />
+                  <span class="shirt-label">SUFC</span>
+                </div>
+              {% endif %}
+              <span class="product-art-index">{{ ui.demo_jersey_prefix }} / {{ selected_season|replace("-", "/") }}</span>
+            </div>
+            <div class="season-jersey-label"><span>{{ ui.home_kit_label }}</span><strong>{{ ui.home_jersey }}</strong></div>
+          </article>
+          <article class="season-jersey-card">
+            <div class="season-jersey-art season-jersey-away">
+              {% if jerseys.away_image %}
+                <img class="season-jersey-photo" src="{{ url_for('static', filename=jerseys.away_image) }}" alt="{{ page.title }} {{ ui.away_jersey }}" />
+              {% else %}
+                <div class="product-object product-shirt">
+                  <span class="shirt-collar"></span>
+                  <img src="{{ url_for('club_logo') }}" alt="" />
+                  <span class="shirt-label">SUFC</span>
+                </div>
+              {% endif %}
+              <span class="product-art-index">{{ ui.demo_jersey_prefix }} / {{ selected_season|replace("-", "/") }}</span>
+            </div>
+            <div class="season-jersey-label"><span>{{ ui.away_kit_label }}</span><strong>{{ ui.away_jersey }}</strong></div>
+          </article>
+        </div>
+      {% endif %}
+    </div>
+    <a class="page-home-link" href="{{ url_for('home') }}">{{ ui.page_home_link }}</a>
+  </section>
+{% endblock %}

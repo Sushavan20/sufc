@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop_config.title }} | {{ site.name }}{% endblock %}
+{% block description %}{{ shop_config.description }}{% endblock %}
+
+{% block content %}
+  <section class="shop-hero">
+    <div class="shop-hero-pattern" aria-hidden="true">SU</div>
+    <div class="shop-hero-copy">
+      <p class="eyebrow"><span></span> {{ shop_config.hero_kicker }}</p>
+      <h1>{{ shop_config.hero_title_top }}<br /><em>{{ shop_config.hero_title_highlight }}</em></h1>
+      <p>{{ shop_config.hero_description }}</p>
+      <a class="button button-gold" href="#shop-products">{{ shop_config.hero_button }} <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="shop-hero-crest" aria-hidden="true">
+      <span class="shop-hero-ring"></span>
+      <img src="{{ url_for('club_logo') }}" alt="" />
+      <span class="shop-hero-caption">OFFICIAL CLUB COLOURS</span>
+    </div>
+  </section>
+
+  <section
+    class="shop-section section-wrap"
+    id="shop-products"
+    data-locale="{{ site.locale }}"
+    data-currency="{{ site.currency }}"
+    data-size-required-message="{{ shop_config.size_required_message }}"
+    data-size-prefix="{{ shop_config.size_prefix }}"
+    data-added-message="{{ shop_config.added_to_bag_message }}"
+    data-remove-label="{{ shop_config.remove_item_label }}"
+    data-add-label="{{ shop_config.add_item_label }}"
+    data-one-size-label="{{ shop_config.one_size_cart_label }}"
+  >
+    <div class="shop-title-row">
+      <div>
+        <p class="section-kicker"><span>01</span> {{ shop_config.section_kicker }}</p>
+        <h2>{{ shop_config.section_title }} <em>{{ shop_config.section_highlight }}</em></h2>
+      </div>
+      <button class="cart-open" id="cart-toggle" type="button" aria-haspopup="dialog">
+        {{ shop_config.cart_label }} <span id="cart-count" aria-live="polite">0</span>
+      </button>
+    </div>
+
+    <div class="shop-notice" role="note">
+      <span aria-hidden="true">i</span>
+      <p><strong>{{ shop_config.demo_notice_title }}</strong> {{ shop_config.demo_notice }}</p>
+    </div>
+
+    <div class="shop-toolbar">
+      <div class="shop-filters" role="group" aria-label="{{ shop_config.filter_aria_label }}">
+        {% for filter in shop_config.filters %}
+          <button type="button" class="filter-button{% if loop.first %} is-selected{% endif %}" data-category-filter="{{ filter.category }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ filter.label }}</button>
+        {% endfor %}
+      </div>
+      <span class="product-count">{{ products|length }} {{ shop_config.sample_items_label }}</span>
+    </div>
+
+    <div class="product-grid">
+      {% for product in products %}
+        <article
+          class="product-card"
+          data-product-id="{{ product.id }}"
+          data-product-name="{{ product.name }}"
+          data-product-price="{{ product.price }}"
+          data-product-category="{{ product.category }}"
+        >
+          <div class="product-art {{ product.art }}" aria-hidden="true">
+            <span class="product-art-tag">{{ product.tag }}</span>
+            {% if product.image %}
+              <img class="product-photo" src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}" />
+            {% elif product.art.startswith("jersey") %}
+              <div class="product-object product-shirt">
+                <span class="shirt-collar"></span>
+                <img src="{{ url_for('club_logo') }}" alt="" />
+                <span class="shirt-label">SUFC</span>
+              </div>
+            {% elif product.art == "scarf" %}
+              <div class="product-object product-scarf"><span>SWADES UNITED</span></div>
+            {% elif product.art == "cap" %}
+              <div class="product-object product-cap"><img src="{{ url_for('club_logo') }}" alt="" /></div>
+            {% elif product.art == "pin" %}
+              <div class="product-object product-pin"><img src="{{ url_for('club_logo') }}" alt="" /></div>
+            {% else %}
+              <div class="product-object product-bottle">
+                <span class="bottle-cap"></span>
+                <img src="{{ url_for('club_logo') }}" alt="" />
+              </div>
+            {% endif %}
+            <span class="product-art-index">SUFC / {{ "%02d"|format(loop.index) }}</span>
+          </div>
+          <div class="product-info">
+            <div class="product-category">{{ product.category_label }}</div>
+            <h3>{{ product.name }}</h3>
+            <div class="product-price-row">
+              <strong>{{ site.currency_symbol }}{{ "{:,}".format(product.price) }}</strong>
+              <span>{{ shop_config.sample_price_label }}</span>
+            </div>
+            {% if product.has_sizes %}
+              <label class="size-label" for="size-{{ product.id }}">{{ shop_config.size_label }}</label>
+              <select class="size-select" id="size-{{ product.id }}">
+                <option value="">{{ shop_config.choose_size_label }}</option>
+                {% for size in shop_config.sizes %}
+                  <option value="{{ size }}">{{ size }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <span class="one-size-label">{{ shop_config.one_size_label }}</span>
+            {% endif %}
+            <button type="button" class="add-to-bag" data-add-to-cart>
+              {{ shop_config.add_to_bag_label }} <span aria-hidden="true">+</span>
+            </button>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="shop-status" id="shop-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="shop-promise">
+    <div class="shop-promise-inner section-wrap">
+      <img src="{{ url_for('club_logo') }}" alt="" />
+      <div>
+        <p class="section-kicker section-kicker-light"><span>02</span> {{ shop_config.promise_kicker }}</p>
+        <h2>{{ shop_config.promise_title_top }}<br /><em>{{ shop_config.promise_title_highlight }}</em></h2>
+      </div>
+      <p>{{ shop_config.promise_description }}</p>
+    </div>
+  </section>
+
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-content">
+      <div class="cart-header">
+        <div>
+          <p class="section-kicker"><span>{{ site.brand_primary }}</span> {{ shop_config.cart_label }}</p>
+          <h2 id="cart-title">{{ shop_config.cart_title }}</h2>
+        </div>
+        <button type="button" class="cart-close" data-close-cart aria-label="{{ shop_config.close_cart_label }}">×</button>
+      </div>
+      <p id="cart-empty" class="cart-empty">{{ shop_config.empty_cart }}</p>
+      <ul class="cart-items" id="cart-items"></ul>
+      <div class="cart-total-row"><span>{{ shop_config.cart_subtotal }}</span><strong id="cart-total">{{ site.currency_symbol }}0</strong></div>
+      <p class="cart-disclaimer">{{ shop_config.cart_disclaimer }}</p>
+      <button class="button button-primary checkout-button" type="button" disabled>{{ shop_config.checkout_label }}</button>
+    </div>
+  </dialog>
+{% endblock %}
